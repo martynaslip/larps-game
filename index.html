@@ -2600,10 +2600,11 @@ const UI = (() => {
   const frontier = () => s.stage < s.beaten ? 0 : s.round;
   function tear() { const t = document.createElement('div'); t.className = 'tear'; t.onanimationend = () => t.remove(); root.append(t); }
   function show(name) {
-    if (name === 'home') { closeAll(); music('home'); s.stage = Math.min(s.stage, s.beaten, DATA.stages.length - 1); }
+    closeAll(); // nothing may stay on top of a new screen
+    if (name === 'home') { music('home'); s.stage = Math.min(s.stage, s.beaten, DATA.stages.length - 1); }
     if (name === 'hacks' && !DATA.hacks[sel.hack]) sel.hack = s.loadout[0];
     if (name === 'home' || name === 'map') from = name;
-    if (name === 'map') { closeAll(); music('home'); }
+    if (name === 'map') music('home');
     screen = name; draw(); tear();
   }
   function hide() { if (cur) cur.remove(); cur = screen = null; }
@@ -2807,6 +2808,7 @@ const UI = (() => {
       feel('medium', 'tap');
       if (b.dataset.x !== 'again') {
         if (win && first) { if (boss && at < DATA.stages.length - 1) s.stage = at + 1; sel.round = boss && at === DATA.stages.length - 1 ? 10 : frontier(); SAVE.persist(); }
+        const g = SAVE.goal(); if (g && b.dataset.x === g.kind) sel[g.kind === 'guns' ? 'gun' : 'hack'] = g.id; // open the shop on the thing it offered
         from = 'map'; return show(b.dataset.x);
       }
       sel.round = round; closeAll(); start();
