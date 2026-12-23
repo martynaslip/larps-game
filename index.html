@@ -186,13 +186,19 @@ i { font-style: normal; flex: none }
 .quake { animation: quake .4s } .quake2 { animation: quake .16s } @keyframes quake { 0%, 100% { translate: 0 0 } 15% { translate: -9px 6px } 30% { translate: 8px -7px } 45% { translate: -7px -5px } 60% { translate: 6px 5px } 80% { translate: -3px 2px } }
 @keyframes pop { from { transform: scale(2) } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important } .flash { animation: none } }
+
+.perks { justify-content: center; gap: 14px; padding: 16px } .perks .cut { justify-content: center }
+.perk { --c: #ff2fa0; display: flex; align-items: center; gap: 12px; min-height: 104px; padding: 12px 14px; text-align: left; color: var(--ink); font-size: 17px; line-height: 1.15; animation: slam .2s both } .perk.c1 { --c: #19dcff; --torn: var(--t1) } .perk.c2 { --c: #ffd21a; --torn: var(--t2) }
+.perk .ic { width: 86px; height: 78px; flex: none; display: grid; place-items: center; background: var(--c) } .perk .grow { flex: 1 } .perk b { display: block; font-weight: 400; font-size: 25px; line-height: 1.05 } .perk em { font-style: normal; font-size: 15px; background: var(--c); padding: 2px 6px } .perk:active { scale: .96 }
+.next { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 19px }
+.perks .hint { color: var(--paper) } .next { color: var(--paper) }
 </style>
 </head>
 <body>
 <main id="stage"><canvas id="game"></canvas><div id="ui"></div></main>
 <script>// Every number and name in LARPS lives here. Rename a boss here and it changes everywhere.
 const DATA = {
-  hero: { name: 'LIL LARP', hp: 6, speed: 150, roll: { time: .35, speed: 380, cooldown: .8 } },
+  hero: { name: 'LIL LARP', hp: 6, speed: 172, roll: { time: .35, speed: 380, cooldown: .55 } },
 
   // rarity 0 common, 1 rare, 2 super rare
   rarity: [{ name: 'COMMON', weight: 70 }, { name: 'RARE', weight: 25 }, { name: 'SUPER RARE', weight: 5 }],
@@ -240,6 +246,25 @@ const DATA = {
   },
   // Killstreak without taking a hit. Carries over between rooms, resets on damage. One nuke held at a time.
   nuke: { name: 'NUKE', streak: 25, countdown: 5, bossDamage: .4, coins: 150, desc: '25 kills without getting hit.' },
+  // Every in-run level offers three of these. They stack and are gone when the run ends.
+  perkXp: { first: 6, step: 3 }, // kills for the first level, extra kills for each one after
+  perks: {
+    double:  { name: 'DOUBLE TAP',      max: 3, icon: 'hack_rapidfire', desc: '+1 bullet every shot' },
+    bounce:  { name: 'RICOCHET',        max: 4, icon: 'reticle',        desc: 'Bullets jump to one more mob' },
+    boom:    { name: 'BLOW UP',         max: 3, icon: 'up_dmg',         desc: 'More mobs explode when they die' },
+    orbit:   { name: 'ICED OUT',        max: 5, icon: 'gunbig_crossbow', desc: '+1 diamond circles you and cuts' },
+    adlib:   { name: 'AD-LIBS',         max: 4, icon: 'gunbig_bass808', desc: 'You shout. Everyone near you gets hit' },
+    dmg:     { name: 'BASS BOOST',      max: 6, icon: 'speaker',        desc: '+25% damage' },
+    rate:    { name: 'AUTOTUNE',        max: 5, icon: 'up_rate',        desc: '+20% fire rate' },
+    speed:   { name: 'NEW KICKS',       max: 4, icon: 'up_speed',       desc: '+10% speed' },
+    magnet:  { name: 'CLOUT',           max: 3, icon: 'hack_magnet',    desc: 'Loot flies to you from further away' },
+    heart:   { name: 'STREAMS PAY OFF', max: 4, icon: 'up_hp',          desc: '+1 max heart, heal 3' },
+    leech:   { name: 'FAN LOVE',        max: 3, icon: 'hack_godmode',   desc: 'Kills give hearts back' },
+    back:    { name: 'WATCH YOUR BACK', max: 1, icon: 'gunbig_uzi',     desc: 'Also shoots behind you' },
+    coins:   { name: 'ROYALTIES',       max: 4, icon: 'hack_money',     desc: '+30% coins' },
+  },
+  // Kills fill HYPE and bring colour into the world. Full bar = TURNT for `turnt` seconds.
+  hype: { kill: 5, viewer: 1.5, decay: 6, hold: 1.6, hurt: 35, turnt: 7, after: 35 },
   maxGuns: 2,                                // carried besides FINGER GUNS
 
   upgrades: {
@@ -256,7 +281,7 @@ const DATA = {
 
   // ai: chase | shoot | turret | thief | slam | dash
   mobs: {
-    stan:   { name: 'OPIUM STAN', hp: 28, speed: 92,  dmg: 1, r: 13, xp: 4,  coins: 3, ai: 'chase' },
+    stan:   { name: 'OPIUM STAN', hp: 22, speed: 92,  dmg: 1, r: 13, xp: 4,  coins: 3, ai: 'chase' },
     hater:  { name: 'HATER',      hp: 24, speed: 55,  dmg: 1, r: 13, xp: 5,  coins: 4, ai: 'shoot' },
     leaker: { name: 'LEAKER',     hp: 20, speed: 165, dmg: 1, r: 12, xp: 8,  coins: 9, ai: 'thief', dropsKey: true },
     mod:    { name: 'CHAT MOD',   hp: 95, speed: 48,  dmg: 1, r: 17, xp: 12, coins: 9, ai: 'slam' },
@@ -619,13 +644,16 @@ const ART = (() => {
   const api = {
     has: n => n in map,
     // decode all sheets; call once at boot
-    load: () => Promise.all((window.ATLASES || []).map(a => new Promise(ok => { a.img.onload = a.img.onerror = ok; a.img.src = a.src; }))),
+    load: () => Promise.all((window.ATLASES || []).map(a => new Promise(ok => { a.img.onerror = ok; a.img.src = a.src;
+      a.img.onload = () => { if (!a.sprites.ui_bg) { const c = document.createElement('canvas'); c.width = a.img.naturalWidth; c.height = a.img.naturalHeight; c.getContext('2d').drawImage(a.img, 0, 0); a.tex = c; } ok(); }; }))), // phones may decode an <img> again and again, a canvas stays ready
     size: n => map[n] ? [map[n][1][2] / map[n][0].scale, map[n][1][3] / map[n][0].scale] : [24, 24],
     // frame count of an animation named name_0, name_1, ...
     frames: n => { let i = 0; while (map[`${n}_${i}`]) i++; return i; },
     draw(g, n, x, y, { flip, scale = 1, sy = 1, rot = 0, alpha = 1 } = {}) {
-      const m = map[n]; g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(flip ? -scale : scale, scale * sy); g.globalAlpha *= alpha;
-      if (m) { const [a, [u, v, w, h, ax, ay]] = m; g.drawImage(a.img, u, v, w, h, -ax, -ay, w / a.scale, h / a.scale); }
+      const m = map[n];
+      if (m && !rot && !flip && alpha === 1) { const [a, [u, v, w, h, ax, ay]] = m, k = scale / a.scale; return g.drawImage(a.tex || a.img, u, v, w, h, x - ax * scale, y - ay * scale * sy, w * k, h * k * sy); }
+      g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(flip ? -scale : scale, scale * sy); g.globalAlpha *= alpha;
+      if (m) { const [a, [u, v, w, h, ax, ay]] = m; g.drawImage(a.tex || a.img, u, v, w, h, -ax, -ay, w / a.scale, h / a.scale); }
       else { g.fillStyle = '#f3efe6'; g.strokeStyle = '#0b0909'; g.fillRect(-12, -12, 24, 24); g.strokeRect(-12, -12, 24, 24); g.fillStyle = '#0b0909'; g.font = '7px sans-serif'; g.textAlign = 'center'; g.fillText(n.slice(0, 9), 0, 2); }
       g.restore();
     },
@@ -846,7 +874,7 @@ const SFX = (() => {
 </script>
 <script>// The run: world, hero, mobs, bosses and HUD. Everything on <canvas id="game"> during a run lives here.
 const GAME = (() => {
-  const D = DATA, S = SAVE.s, TAU = Math.PI * 2, STEP = 1 / 60, PAPER = '#f3efe6', INK = '#0b0909', RED = '#c80614';
+  const D = DATA, S = SAVE.s, TAU = Math.PI * 2, STEP = 1 / 60, PAPER = '#f3efe6', INK = '#0b0909', RED = '#c80614', NEON = ['#ff2fa0', '#19dcff', '#a8ff1c', '#ffd21a', '#8f45ff', '#ff6a13'];
   const { sin, cos, atan2, hypot, min, max, abs, floor, ceil, round, PI } = Math;
   const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
   const pick = a => a[floor(rnd(a.length))], clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k;
@@ -855,7 +883,7 @@ const GAME = (() => {
 
   let G = null, p = null, R = null; // run, hero, room
   let paused = false, bot = null;
-  const I = { mx: 0, my: 0, a: 0, aim: false, fire: false, roll: false, hack: -1, swap: false, use: false, nuke: false };
+  const I = { mx: 0, my: 0, a: 0, aim: false, auto: false, fire: false, roll: false, hack: -1, swap: false, use: false, nuke: false };
 
   // ---------- small helpers ----------
   const heard = {};
@@ -877,10 +905,42 @@ const GAME = (() => {
     for (let i = 0; i < n; i++) {
       const q = part(), b = a + rnd(-arc / 2, arc / 2), v = sp * rnd(.3, 1.1);
       q.x = x; q.y = y; q.z = rnd(4, 20); q.vx = cos(b) * v; q.vy = sin(b) * v; q.vz = rnd(40, 170); q.rot = rnd(TAU); q.vr = rnd(-14, 14);
-      q.w = rnd(2, 6); q.h = rnd(2, 5); q.life = rnd(.35, .8); q.c = rnd() < red ? RED : PAPER;
+      q.w = rnd(2, 6); q.h = rnd(2, 5); q.life = rnd(.35, .8); q.c = rnd() < red ? RED : rnd(130) < G.hype ? pick(NEON) : PAPER;
     }
   }
   const fx = (n, x, y, scale = 1, dur = .3) => { G.fx.push({ n, x, y, scale, dur, t: 0, rot: n === 'boom' ? rnd(TAU) : 0 }); };
+
+  // ---------- hype: the world starts black and white, kills bring the colour in ----------
+  const perk = id => p.perks[id] || 0, turnt = () => G.turnt > 0;
+  const bloom = (x, y, max, c = pick(NEON)) => { if (bot) return; if (G.blooms.length > 24) G.blooms.shift(); G.blooms.push({ x, y, max, c, t: 0 }); };
+  const pop = (x, y, r, dur = .32) => { if (bot) return; if (G.pops.length > 24) G.pops.shift(); const i = floor(rnd(6)); G.pops.push({ x, y, r, dur, t: 0, a: NEON[i], b: NEON[(i + 1 + floor(rnd(4))) % 6] }); };
+  function hype(n) {
+    if (turnt()) return; G.hype = clamp(G.hype + n, 0, 100); if (n > 0) G.hypeT = D.hype.hold;
+    if (G.hype < 100) return;
+    G.turnt = D.hype.turnt; banner('TURNT UP', 'EVERYTHING EXPLODES', true); sfx('super'); buzz('success'); shake(.7);
+    for (let i = 0; i < 6; i++) bloom(p.x + cos(i * TAU / 6) * 120, p.y + sin(i * TAU / 6) * 120, 190, NEON[i]); pop(p.x, p.y, 150, .5);
+  }
+  function hypeStep(dt) {
+    if (turnt()) { if ((G.turnt -= dt) <= 0) { G.turnt = 0; G.hype = D.hype.after; } else G.hype = 100; }
+    else if ((G.hypeT -= dt) < 0 && !R.clear) G.hype = max(0, G.hype - D.hype.decay * dt);
+    for (let n = 0; n < 5 && G.booms.length && G.booms[0].at <= G.t; n++) explode(G.booms.shift());
+  }
+  function choosePerk() {
+    G.picks--; const run = G, ids = shuffle(Object.keys(D.perks).filter(id => perk(id) < D.perks[id].max)).slice(0, 3); if (!ids.length) return;
+    paused = true; letGo(); sfx('levelup'); buzz('success');
+    UI.perk(ids.map(id => ({ id, have: perk(id) })), id => {
+      if (G !== run) return; p.perks[id] = perk(id) + 1; if (id === 'heart') { p.max++; p.hp = min(p.max, p.hp + 3); }
+      p.inv = max(p.inv, .8); pop(p.x, p.y, 90, .4); bloom(p.x, p.y, 170); text(D.perks[id].name, p.x, p.y - 50, { size: 18, dur: 1.1 }); GAME.resume();
+    });
+  }
+  function perkStep(dt) {
+    const n = perk('orbit');
+    for (let i = 0; i < n; i++) { const x = orbX(i, n), y = orbY(i, n); for (const m of G.mobs) if ((m.orb || 0) < G.t && hypot(m.x - x, m.y - 6 - y) < m.r + 12) { m.orb = G.t + .35; hit(m, 14 * G.st.dmg * power(), atan2(m.y - p.y, m.x - p.x), 120, null, true); } }
+    const a = perk('adlib');
+    if (a && (p.adT -= dt) <= 0 && nearest(p.x, p.y, 190)) { p.adT = 4.4 - a * .6; G.shocks.push({ x: p.x, y: p.y, r: 10, max: 115 + a * 18, v: 480, dmg: (14 + a * 6) * G.st.dmg * power(), hit: [], c: pick(NEON) }); text(pick(['YEAH!', 'WHAT!', 'OKAY!', 'PHEW!', 'LET\'S GO!']), p.x, p.y - 46, { size: 22, dur: .8 }); sfx('bass', .2); }
+  }
+  const power = () => (1 + .25 * perk('dmg')) * (turnt() ? 1.5 : 1);
+  const orbX = (i, n) => p.x + cos(G.t * 3.4 + i * TAU / n) * 56, orbY = (i, n) => p.y - 4 + sin(G.t * 3.4 + i * TAU / n) * 48;
 
   // ---------- collision ----------
   // push a circle out of the obstacles
@@ -956,7 +1016,7 @@ const GAME = (() => {
       d.t += dt; const dx = p.x - d.x, dy = p.y - d.y, l = hypot(dx, dy) || 1;
       if (d.z > 0 || d.vz > 0) { d.vz -= 620 * dt; d.z += d.vz * dt; if (d.z <= 0) { d.z = 0; d.vz = d.vz < -90 ? -d.vz * .45 : 0; } }
       if (d.kind === 'gun') { if (l < 34 && d.t > .5) G.near = d; }
-      else if (d.t > .4 && (all || l < 74) && !fullHp(d)) {
+      else if (d.t > .4 && (all || l < 96 * (1 + .7 * perk('magnet'))) && !fullHp(d)) {
         const v = 260 + d.t * 260; d.x += dx / l * min(l, v * dt); d.y += dy / l * min(l, v * dt);
         if (l < 20) { d.gone = true; take(d); }
         continue;
@@ -1016,7 +1076,7 @@ const GAME = (() => {
     if (n > 0) sfx('nuke');
     if (G.nuking > -.4) return;
     G.nuking = null; G.nukes++; G.slow = 1.6; G.flash = .75; shake(1.2); buzz('error'); buzz('heavy');
-    fx('nuke_cloud', cam.x, cam.y + 170, 1.8, 1.5); for (let i = 0; i < 6; i++) fx('boom', rnd(40, R.w - 40), cam.y + rnd(-300, 300), rnd(1, 2), rnd(.4, .9));
+    for (let i = 0; i < 12; i++) { bloom(rnd(R.w), rnd(R.h), 230, NEON[i % 6]); if (i < 5) pop(rnd(60, R.w - 60), cam.y + rnd(-260, 260), rnd(90, 190), rnd(.5, .9)); } fx('nuke_cloud', cam.x, cam.y + 170, 1.8, 1.5); for (let i = 0; i < 6; i++) fx('boom', rnd(40, R.w - 40), cam.y + rnd(-300, 300), rnd(1, 2), rnd(.4, .9));
     clearFoes(); G.zones.length = 0; R.wave = R.waves.length; cull(G.warns, w => w.id !== 'leaker');
     if (R.viewers) { R.viewers = max(0, R.viewers - 250); R.pop = .4; }
     for (const m of [...G.mobs]) damage(m, m.boss ? m.max * D.nuke.bossDamage : 1e6, false);
@@ -1144,7 +1204,7 @@ const GAME = (() => {
     if (m.pen && dmg < 1e5 && !b?.ghost && !on('wallhack') && !inPen()) { if (rnd() < .2) text('BLOCKED', m.x, m.y - 34, { size: 12 }); return false; }
     if (m.god || m.shield > 0) { if (rnd() < .15) text(m.god ? 'GODMODE' : 'NOPE', m.x + rnd(-20, 20), m.y - 60, { size: 13, red: true }); return false; }
     const crit = !quiet && (on('bighead') || rnd() < .08);
-    if (crit) { dmg *= 2; sfx('crit', .08); freeze(.03); }
+    if (crit) { dmg *= 2; sfx('crit', .08); }
     if (m.weak > 0) dmg *= 1.5;
     m.flash = .07;
     if (!m.boss && m.spd) { const k = knock / (m.r / 13); m.vx += cos(a) * k; m.vy += sin(a) * k; }
@@ -1160,14 +1220,17 @@ const GAME = (() => {
   }
   function kill(m) {
     m.dead = true; fx('poof', m.x, m.y - 6, 1.1); scraps(m.x, m.y - 10, m.viewer ? 5 : 12, 230, .45); stain(m.x, m.y + 8);
-    sfx('kill', .05); shake(.18); freeze(.035); buzz('light');
+    sfx('kill', .05); shake(.1); buzz('light'); pop(m.x, m.y - 8, m.viewer ? 20 : 34, .26); bloom(m.x, m.y, m.viewer ? 45 : 60 + G.hype * .7); hype(m.viewer ? D.hype.viewer : D.hype.kill);
+    if (m.ai !== 'fake' && G.booms.length < 14 && rnd() < (turnt() ? 1 : .1 + .22 * perk('boom')) * (m.viewer ? .4 : 1)) G.booms.push({ x: m.x, y: m.y - 6, at: G.t + .09, blast: 62 + 8 * perk('boom'), dmg: 20 * G.st.dmg * power(), chain: true });
+    if ((G.pxp += m.viewer ? .3 : 1) >= D.perkXp.first + D.perkXp.step * G.lv) { G.pxp -= D.perkXp.first + D.perkXp.step * G.lv; G.lv++; G.picks++; }
+    if (perk('leech') && ++p.leech >= 34 - perk('leech') * 8) { p.leech = 0; if (p.hp < p.max) { p.hp++; text('+1 HEART', p.x, p.y - 40, { size: 14 }); sfx('buy'); } }
     if (m.ai === 'fake') { burst(m, 8, 0, 130, 'e_bat'); return; }
     G.kills++; S.kills++; if (!(G.ban > 0)) G.heat = max(0, G.heat + D.heat.perKill);
     G.combo++; G.comboT = 3; G.comboPop = .2; streak();
     if (p.guns[p.gi] !== 'fingers') quest('gunkills');
     G.killT.push(G.t); if (G.killT.length > 4) G.killT.shift(); if (G.killT.length === 4 && G.t - G.killT[0] < 3) quest('multikill');
     if (R.viewers > 0) { if (on('spinbot') || on('rapidfire')) { R.viewers = max(0, R.viewers - 13); R.pop = .2; } else if (rnd() < .4) text('REJOINED', m.x, m.y - 30, { size: 11 }); }
-    const base = m.d.coins * scale('coins') * (m.viewer ? .25 : 1) * (1 + min(G.combo, 20) * .02), rich = on('money'), back = (m.loot || 0) * 2;
+    const base = m.d.coins * scale('coins') * (m.viewer ? .25 : 1) * (1 + min(G.combo, 20) * .02) * (1 + .3 * perk('coins')) * (1 + G.hype / 100), rich = on('money'), back = (m.loot || 0) * 2;
     coins(base * (rich ? 5 : 1) + back, m.x, m.y, base + back); if (rich) scraps(m.x, m.y, 8, 260, 0);
     if (m.d.dropsKey) drop('key', m.x, m.y);
     if (G.quest?.id === 'usb' && !G.quest.done && (m.d.dropsKey || rnd() < .25)) drop('usb', m.x, m.y);
@@ -1208,7 +1271,7 @@ const GAME = (() => {
     }
     for (const e of G.foes) {
       if (e.gone || e.hold > 0) continue;
-      const dx = e.x - p.x, dy = e.y - p.y, r = e.r + 6; if (dx * dx + dy * dy > r * r) continue;
+      const dx = e.x - p.x, dy = e.y - p.y, r = e.r + 4; if (dx * dx + dy * dy > r * r) continue;
       if (god) { e.gone = true; scraps(e.x, e.y, 2, 120, .8); } else if (!safe) { e.gone = true; hurt(1, e.x, e.y); break; }
     }
     cull(G.foes, e => e.gone);
@@ -1267,6 +1330,7 @@ const GAME = (() => {
     const left = b.hp / b.max;
     while (b.chunk > 0 && left < b.chunk / 8) { // the fight keeps paying out
       coins(6 * scale('coins'), b.x, b.y); if (b.chunk % 2 && p.guns.length > 1) drop('ammo', b.x, b.y); if (b.chunk === 4 || (b.chunk === 2 && G.stage > 3)) drop('heart', b.x, b.y); b.chunk--;
+      hype(14); G.pxp += 3; pop(b.x, b.y - 10, 80, .4); shake(.4); for (let i = 0; i < 3; i++) { stain(b.x + rnd(-50, 50), b.y + rnd(-20, 60)); bloom(b.x + rnd(-90, 90), b.y + rnd(-60, 120), 150); }
     }
     if (b.hp <= 0) return bossDown(b);
     if (!b.s.phases) { if (!b.rage && left < .4) rage(b); return; }
@@ -1279,7 +1343,7 @@ const GAME = (() => {
   function bossDown(b) {
     b.dead = true; b.god = false;
     for (let i = 0; i < 5; i++) fx('boom', b.x + rnd(-36, 36), b.y - rnd(60), rnd(.9, 1.6), rnd(.3, .7));
-    scraps(b.x, b.y - 20, 60, 380, .5); stain(b.x, b.y + 20, 3); sfx('boom'); shake(1.2); buzz('heavy'); G.flash = max(G.flash, .2); G.kills++; S.kills++; streak();
+    scraps(b.x, b.y - 20, 60, 380, .5); for (let i = 0; i < 6; i++) { stain(b.x + rnd(-60, 60), b.y + rnd(-40, 60)); bloom(b.x + rnd(-120, 120), b.y + rnd(-120, 120), 190, NEON[i]); } pop(b.x, b.y - 10, 190, .55); hype(30); sfx('boom'); shake(1.2); buzz('heavy'); G.flash = max(G.flash, .2); G.kills++; S.kills++; streak();
     if (!lone(b)) { rage(b.mate); G.slow = .5; G.stop = .1; coins(30 * scale('coins'), b.x, b.y); return; }
     G.stop = .16; G.slow = max(G.slow, 1.5); for (const z of G.zones) z.gone = true;
     for (const m of G.mobs) if (!m.boss && !m.dead) kill(m);
@@ -1448,7 +1512,7 @@ const GAME = (() => {
   // ---------- hero ----------
   function hurt(n, x, y) {
     if (p.inv > 0 || p.roll > 0 || G.state !== 'play' || on('godmode') || on('noclip') || bot?.god) return;
-    p.hp -= n; p.inv = 1.15; R.hits++; G.hurt = .5; G.combo = G.streak = 0; shake(.8); G.stop = .07; sfx('hurt'); buzz('heavy');
+    p.hp -= n; p.inv = 1.15; R.hits++; G.hurt = .5; G.combo = G.streak = 0; if (!turnt()) G.hype = max(0, G.hype - D.hype.hurt); shake(.7); G.stop = .07; sfx('hurt'); buzz('heavy');
     const a = atan2(p.y - y, p.x - x); p.px += cos(a) * 240; p.py += sin(a) * 240; scraps(p.x, p.y, 14, 240, .8);
     for (const e of G.foes) if (!e.orb && hypot(e.x - p.x, e.y - p.y) < 80) e.gone = true; // breathing room
     if (p.hp > 0) return;
@@ -1464,7 +1528,7 @@ const GAME = (() => {
     if (p.roll > 0) {
       p.roll = max(0, p.roll - dt); const v = D.hero.roll.speed * G.st.speed * (fast ? 1.4 : 1); p.vx = cos(p.rollA) * v; p.vy = sin(p.rollA) * v;
     } else {
-      const v = D.hero.speed * G.st.speed * (fast ? 1.65 : 1) * (gun.slow && (I.fire || p.spool > .3) ? gun.slow : 1), k = min(1, 16 * dt); p.vx += (mx * v - p.vx) * k; p.vy += (my * v - p.vy) * k;
+      const v = D.hero.speed * G.st.speed * (1 + .1 * perk('speed')) * (fast ? 1.65 : 1) * (gun.slow && (I.fire || p.spool > .3) ? gun.slow : 1), k = min(1, 28 * dt); p.vx += (mx * v - p.vx) * k; p.vy += (my * v - p.vy) * k;
     }
     const y0 = p.y, f = max(0, 1 - 9 * dt); p.x += (p.vx + p.px) * dt; p.y += (p.vy + p.py) * dt; p.px *= f; p.py *= f;
     p.anim += hypot(p.vx, p.vy) * dt * .055; p.walk = l > .1;
@@ -1478,7 +1542,7 @@ const GAME = (() => {
     if (I.nuke) launchNuke();
     if (I.use && G.near) { const d = G.near; G.near = null; cull(G.drops, q => q === d); giveGun(d.id, d.ammo); sfx('key'); }
     I.roll = I.swap = I.use = I.nuke = false; I.hack = -1;
-    if (p.roll <= 0 || on('spinbot')) shoot(dt); else p.cd -= dt;
+    perkStep(dt); if (p.roll <= 0 || on('spinbot')) shoot(dt); else p.cd -= dt;
     if (on('aimclone')) alts(dt);
   }
   const altX = i => p.x + (i ? 40 : -40), altY = i => p.y + 14 + sin(G.t * 4 + i * 2) * 4;
@@ -1494,7 +1558,7 @@ const GAME = (() => {
   function shoot(dt) {
     const id = p.guns[p.gi], g = D.guns[id], spin = on('spinbot'), free = on('infammo'); p.cd -= dt;
     if (!I.fire && !spin) { p.spool = max(0, p.spool - dt * 2); p.climb = max(0, p.climb - dt * 2.5); p.cd = max(p.cd, -dt); return; }
-    let rate = g.rate * G.st.rate * (on('rapidfire') ? 2.5 : 1);
+    let rate = g.rate * G.st.rate * (on('rapidfire') ? 2.5 : 1) * (1 + .2 * perk('rate')) * (turnt() ? 1.4 : 1);
     if (id === 'minigun') { p.spool = min(1, p.spool + dt * 1.8); rate *= .15 + .85 * p.spool; }
     if (spin) p.spinA += dt * 14;
     for (let n = 0; p.cd <= 0 && n < 4; n++) {
@@ -1503,8 +1567,9 @@ const GAME = (() => {
       else if (g.ammo !== Infinity && !free && p.ammo[id]-- <= 0) { p.ammo[id] = 0; return empty('EMPTY'); }
       if (id === 'switch') p.climb = min(.6, p.climb + .03); // the longer you hold it, the higher it goes
       const a = p.a + p.climb * (cos(p.a) < 0 ? 1 : -1) * rnd(.2, 1), k = KICK[id];
-      if (spin) for (let i = 0; i < 4; i++) gunShot(id, g, p.spinA + i * TAU / 4, .7); else gunShot(id, g, a, 1);
-      p.kick = min(9, p.kick + 2 + k * 10); p.muzzle = .05; p.side = -p.side; shake(k * .45); sfx(SOUND[id] || 'shot', id === 'flamer' ? .12 : .05);
+      if (spin) for (let i = 0; i < 4; i++) gunShot(id, g, p.spinA + i * TAU / 4, .7); else for (let i = 0, m = perk('double'); i <= m; i++) gunShot(id, g, a + (i - m / 2) * .13, m ? .75 : 1);
+      if (perk('back')) gunShot(id, g, a + PI, .7);
+      p.kick = min(9, p.kick + 2 + k * 10); p.muzzle = .05; p.side = -p.side; if (k > .3) shake(k * .35); sfx(SOUND[id] || 'shot', id === 'flamer' ? .12 : .05);
       if (id === 'crossbow') sfx('shotgun');
       if (k > .3) { p.px -= cos(p.a) * k * 170; p.py -= sin(p.a) * k * 170; buzz('medium'); }
       if (!SPR[id] && g.kind === 'bullet') shell();
@@ -1513,7 +1578,7 @@ const GAME = (() => {
   function empty(s) { text(s, p.x, p.y - 44, { size: 16, red: true }); sfx('deny'); p.gi = 0; p.swapT = p.cd = .2; }
   function shell() { const q = part(); q.x = p.x; q.y = p.y; q.z = 14; q.vx = -cos(p.a) * rnd(40, 90); q.vy = -sin(p.a) * 40 + rnd(-30, 30); q.vz = rnd(90, 150); q.rot = 0; q.vr = 20; q.w = 5; q.h = 2; q.life = .5; q.c = PAPER; }
   function gunShot(id, g, a, k) {
-    const dmg = g.dmg * G.st.dmg * k, off = id === 'uzi' ? p.side * 7 : 0, x = p.x + cos(a) * 20 - sin(a) * off, y = p.y - 4 + sin(a) * 16 + cos(a) * off;
+    const dmg = g.dmg * G.st.dmg * power() * k, off = id === 'uzi' ? p.side * 7 : 0, x = p.x + cos(a) * 20 - sin(a) * off, y = p.y - 4 + sin(a) * 16 + cos(a) * off;
     if (g.kind === 'shock') { G.shocks.push({ x: p.x, y: p.y, r: 10, max: 175, v: g.speed * 1.5, dmg, hit: [] }); shake(.6); return; }
     for (let i = 0; i < g.pellets; i++) {
       const b = bullet(x, y, a + rnd(-g.spread, g.spread), g.speed, dmg, SPR[id] || 'b_shell', { gun: id, knock: (g.knock || 50) / Math.sqrt(g.pellets) });
@@ -1526,7 +1591,7 @@ const GAME = (() => {
     }
   }
   function bullet(x, y, a, v, dmg, spr, o) {
-    const aim = on('aimbot'), b = { x, y, vx: cos(a) * v, vy: sin(a) * v, v, r: 6, dmg, spr, t: 0, T: 1, life: 1.5, pierce: 0, hit: null, knock: 50, home: aim ? 9 : 0, cheat: aim || on('spinbot'), rot: a, ghost: on('wallhack'), gun: '', blast: 0, burn: false, boost: false, fall: false, spin: 0, arc: 0, gone: false, ...o };
+    const aim = on('aimbot'), b = { x, y, vx: cos(a) * v, vy: sin(a) * v, v, r: 6, dmg, spr, t: 0, T: 1, life: 1.5, pierce: 0, hit: null, knock: 50, home: aim ? 9 : 0, cheat: aim || on('spinbot'), jumps: o?.gun ? perk('bounce') : 0, rot: a, ghost: on('wallhack'), gun: '', blast: 0, burn: false, boost: false, fall: false, spin: 0, arc: 0, gone: false, ...o };
     if (G.shots.length < 260) G.shots.push(b); return b;
   }
   function updateShots(dt) {
@@ -1546,6 +1611,10 @@ const GAME = (() => {
         const ok = hit(m, b.dmg, atan2(b.vy, b.vx), b.knock, b);
         if (!ok && m.fast) continue; // it dodged, the bullet flies on
         if (ok && b.burn) m.burn = 1.6; if (ok && b.gun === 'moneygun' && rnd() < .3) drop('coin', m.x, m.y);
+        if (ok && b.jumps > 0 && !b.burn) { // ricochet
+          (b.hit ||= []).push(m); let t = null, bd = 230 * 230; for (const q of G.mobs) if (canHit(q) && !b.hit.includes(q)) { const e = (q.x - b.x) ** 2 + (q.y - b.y) ** 2; if (e < bd) { bd = e; t = q; } }
+          if (t) { b.jumps--; const v = hypot(b.vx, b.vy), a = atan2(t.y - 6 - b.y, t.x - b.x); b.vx = cos(a) * v; b.vy = sin(a) * v; b.life = b.t + .6; break; }
+        }
         if (b.pierce-- > 0) (b.hit ||= []).push(m); else { b.gone = true; break; }
       }
     }
@@ -1559,7 +1628,7 @@ const GAME = (() => {
   }
   const eat = (x, y, r) => { for (const e of G.foes) if (!e.orb && !e.gone && hypot(e.x - x, e.y - y) < r) { e.gone = true; scraps(e.x, e.y, 1, 80, .8); } };
   function explode(b) {
-    fx('boom', b.x, b.y, b.blast / 42); shake(b.blast / 110); sfx('boom', .06); scraps(b.x, b.y, 14, b.blast * 4, .35); stain(b.x, b.y); buzz('medium'); eat(b.x, b.y, b.blast);
+    fx('boom', b.x, b.y, b.blast / 42); shake(b.chain ? .3 : b.blast / 120); pop(b.x, b.y, b.blast * 1.25, .38); bloom(b.x, b.y, b.blast * 1.9); sfx('boom', .06); scraps(b.x, b.y, b.chain ? 8 : 14, b.blast * 4, .15); stain(b.x, b.y); buzz('medium'); eat(b.x, b.y, b.blast);
     for (const m of G.mobs) { const d = hypot(m.x - b.x, m.y - b.y); if (d < b.blast + m.r && hit(m, b.dmg * (d < b.blast * .5 ? 1 : .75), atan2(m.y - b.y, m.x - b.x), b.shirt ? 260 : 200, b) && b.shirt && !m.boss) { m.stun = 1; m.shirt = true; } }
     for (const o of [...R.obs]) if (hypot(clamp(b.x, o.x, o.x + o.w) - b.x, clamp(b.y, o.y, o.y + o.h) - b.y) < b.blast) crack(o, b.dmg);
   }
@@ -1584,12 +1653,12 @@ const GAME = (() => {
   function loadRoom() {
     const s = D.stages[G.stage], type = TYPES[G.ri], [w, h] = { npc: [448, 640], cheat: [512, 832], boss: [512, 700] }[type] || [512, 896];
     R = { type, w, h, obs: [], clear: false, t: 0, hits: 0, cheated: false, wave: 0, waves: [], waveT: .8, open: 0 }; G.room = R; zoom();
-    for (const k of ['mobs', 'shots', 'foes', 'drops', 'texts', 'zones', 'warns', 'fx', 'shocks', 'clouds']) G[k].length = 0;
+    for (const k of ['mobs', 'shots', 'foes', 'drops', 'texts', 'zones', 'warns', 'fx', 'shocks', 'clouds', 'booms', 'blooms', 'pops', 'splats']) G[k].length = 0;
     G.boss = G.near = null; p.x = w / 2; p.y = h - 46; p.vx = p.vy = p.px = p.py = p.roll = 0; p.a = I.a = -PI / 2; p.inv = max(p.inv, .8); p.trail.length = 0;
     if (type === 'wave' || type === 'chest') {
       const flip = rnd() < .5; for (const [k, x, y] of pick(LAYOUTS)) R.obs.push(box(k, (flip ? 1 - x : x) * w, y * h));
       for (let i = 0; i < 3; i++) {
-        const n = 4 + floor(G.stage * .5) + i + G.ri, list = [], cap = { leaker: 1, mod: G.stage > 5 ? 2 : 1, plant: 2 };
+        const n = 7 + floor(G.stage * .5) + i + G.ri, list = [], cap = { leaker: 1, mod: G.stage > 5 ? 2 : 1, plant: 2 };
         while (list.length < n) { const id = pick(s.mobs); if (list.filter(m => m === id).length < (cap[id] || 99)) list.push(id); }
         R.waves.push(list);
       }
@@ -1603,6 +1672,7 @@ const GAME = (() => {
     if (R.clear) return;
     R.clear = true; sfx('door'); if (R.type === 'npc') return;
     buzz('success'); clearFoes(); for (const w of G.warns) w.gone = true;
+    for (let i = 0; i < 8; i++) bloom(R.w * (i % 2 ? .75 : .25), R.h * (.15 + floor(i / 2) * .24), 230, NEON[i % 6]);
     if (R.type !== 'boss') banner(pick(['ROOM CLEAR', 'TOO EASY', 'GG']), `${round(R.t)} SECONDS`);
     if (R.type === 'cheat') R.chest.locked = false;
     if (R.type === 'chest') { R.chest.hidden = false; fx('poof', R.chest.x, R.chest.y, 1.6); if (rnd() < .35) drop('key', R.w / 2, 170); }
@@ -1710,7 +1780,7 @@ const GAME = (() => {
     cull(G.warns, w => w.gone);
     if (R.waves.length && !R.clear) {
       const left = G.mobs.length + G.warns.length; R.waveT -= dt;
-      if (R.wave < R.waves.length) { if (R.waveT <= 0 && (!R.wave || left <= 1)) { for (const id of R.waves[R.wave++]) { const s = freeSpot(140); warn(id, s.x, s.y, null, rnd(.7, 1.1)); } R.waveT = 1.2; sfx('door'); } }
+      if (R.wave < R.waves.length) { if (R.waveT <= 0 && (!R.wave || left <= 3)) { for (const id of R.waves[R.wave++]) { const s = freeSpot(140); warn(id, s.x, s.y, null, rnd(.45, .9)); } R.waveT = .8; sfx('door'); } }
       else if (!left) clearRoom();
     }
     if (R.cheat && !R.clear) cheatStep(dt);
@@ -1730,6 +1800,7 @@ const GAME = (() => {
     if (G.banner && (G.banner.t += STEP) > 1.9) G.banner = null;
     if (G.wipe) { const w = G.wipe, f = w.fn; w.t += STEP; if (f && w.t > .32) { w.fn = null; f(); } if (w.t > (w.label ? 1.35 : .7)) G.wipe = null; if (w.t < (w.label ? 1.1 : .5)) return; }
     if (G.gifts.length && G.state !== 'dead') return openGift();
+    if (G.picks && G.state === 'play' && G.nuking === null && !G.intro && !G.wipe && !G.booms.length) return choosePerk();
     if (G.intro) { if ((G.intro.t += STEP) > 2.6) G.intro = null; return; }
     if (G.nuking !== null) { nukeStep(); if (G.nuking !== null && G.nuking <= 0) return; }
     if (G.stop > 0) { G.stop -= STEP; return; }
@@ -1738,9 +1809,9 @@ const GAME = (() => {
     for (const h of G.hacks) { h.pop = max(0, (h.pop || 0) - dt); h.no = max(0, (h.no || 0) - dt); if (h.t > 0 && (h.t -= dt) <= 0) { h.t = 0; text(D.hacks[h.id].name + ' OFF', p.x, p.y - 46, { size: 12 }); } }
     if (G.ban > 0) { G.ban = max(0, G.ban - dt); G.heat = 100 * G.ban / D.heat.banTime; if (!G.ban) { text('UNBANNED', p.x, p.y - 50, { size: 18, dur: 1.2 }); sfx('levelup'); } } else G.heat = max(0, G.heat + D.heat.perSecond * dt);
     if (G.state === 'play') heroStep(dt); else if ((G.endT -= STEP) <= 0) return finish();
-    updateShots(dt); updateMobs(dt); updateZones(dt); updateFoes(dt); updateDrops(dt);
+    hypeStep(dt); updateShots(dt); updateMobs(dt); updateZones(dt); updateFoes(dt); updateDrops(dt);
     for (const c of G.clouds) c.t += dt; cull(G.clouds, c => c.t > c.dur);
-    for (const f of G.fx) f.t += dt; cull(G.fx, f => f.t > f.dur);
+    for (const f of G.fx) f.t += dt; cull(G.fx, f => f.t > f.dur); for (const o of G.pops) o.t += dt; cull(G.pops, o => o.t > o.dur);
     for (const t of G.texts) { t.t += dt; t.y -= 26 * dt; } cull(G.texts, t => t.t > t.dur);
     for (const q of PARTS) if (q.life > 0) { q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vz -= 420 * dt; q.z += q.vz * dt; if (q.z < 0) { q.z = q.vz = 0; q.vx *= .8; q.vy *= .8; } q.rot += q.vr * dt; }
     if (G.quest) G.quest.pop = max(0, G.quest.pop - dt);
@@ -1752,14 +1823,20 @@ const GAME = (() => {
   }
 
   // ---------- drawing ----------
-  let cv, g, W = 393, H = 852, Z = 1, dpr = 1, VW = 393, VH = 852, safe = { t: 0, r: 0, b: 0, l: 0 };
+  let cv, g, W = 393, H = 852, Z = 1, dpr = 1, maxDpr = 2, VW = 393, VH = 852, safe = { t: 0, r: 0, b: 0, l: 0 };
   const cam = { x: 0, y: 0 }, O = {}; let bg = null, whites = {}, redDots, paperDots;
   const spr = (n, x, y, flip = false, scale = 1, rot = 0, alpha = 1, sy = 1) => { O.flip = flip; O.scale = scale; O.rot = rot; O.alpha = alpha; O.sy = sy; ART.draw(g, n, x, y, O); };
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   // Boss fights pull back so the boss and the player fit on one screen.
   function zoom() { Z = R && R.type === 'boss' ? max(.85, min(W / 393, H / 800)) : max(1, min(W / 322, H / 590)); VW = W / Z; VH = H / Z; }
+  // Stroked text and torn paper are slow to draw on a phone, so each one is drawn once and kept.
+  const kept = new Map(), CS = 2.5;
+  function keep(key, w, h, paint) {
+    let c = kept.get(key); if (c) return c; if (kept.size > 500) kept.clear();
+    c = canvas(ceil(w * CS), ceil(h * CS)); const old = g; g = c.getContext('2d'); g.scale(CS, CS); paint(); g = old; kept.set(key, c); return c;
+  }
   function resize() {
-    W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight; dpr = min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr;
+    W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight; dpr = min(devicePixelRatio || 1, maxDpr); cv.width = W * dpr; cv.height = H * dpr;
     zoom();
     const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.append(d);
     const c = getComputedStyle(d), n = k => parseFloat(c[k]) || 0; safe = { t: n('paddingTop'), r: n('paddingRight'), b: n('paddingBottom'), l: n('paddingLeft') }; d.remove();
@@ -1782,34 +1859,66 @@ const GAME = (() => {
     for (let x = w - d; x > 0; x -= d) q.lineTo(x, h + r()); q.lineTo(r(), h + r()); for (let y = h - d; y > 0; y -= d) q.lineTo(r(), y); q.closePath();
     if (paths.size > 300) paths.clear(); paths.set(k, q); return q;
   }
-  function strip(x, y, w, h, fill = PAPER, seed = 0, line = INK, lw = 3) { const q = jag(w, h, seed); g.save(); g.translate(x, y); g.strokeStyle = line; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(q); g.fillStyle = fill; g.fill(q); g.restore(); }
+  function strip(x, y, w, h, fill = PAPER, seed = 0, line = INK, lw = 3) {
+    w = round(w); h = round(h); const paint = () => { const q = jag(w, h, seed); g.strokeStyle = line; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(q); g.fillStyle = fill; g.fill(q); };
+    if (w > 260 || h > 60) { g.save(); g.translate(x, y); paint(); g.restore(); return; }
+    const W1 = w + 12, H1 = h + 12; g.drawImage(keep(`s${w}|${h}|${fill}|${seed}|${line}|${lw}`, W1, H1, () => { g.translate(6, 6); paint(); }), x - 6, y - 6, W1, H1);
+  }
   const font = size => { g.font = `${round(size)}px A, Impact, sans-serif`; };
-  function txt(s, x, y, size, fill = PAPER, line = null, align = 'center') { font(size); g.textAlign = align; g.textBaseline = 'middle'; if (line) { g.strokeStyle = line; g.lineWidth = max(3, size * .26); g.lineJoin = 'round'; g.strokeText(s, x, y); } g.fillStyle = fill; g.fillText(s, x, y); }
-  const width = (s, size) => { font(size); return g.measureText(s).width; };
+  function txt(s, x, y, size, fill = PAPER, line = null, align = 'center') {
+    s = String(s); if (!line || size > 90) { font(size); g.textAlign = align; g.textBaseline = 'middle'; if (line) { g.strokeStyle = line; g.lineWidth = size * .26; g.lineJoin = 'round'; g.strokeText(s, x, y); } g.fillStyle = fill; g.fillText(s, x, y); return; }
+    const all = width(s, size); let cx = x - (align === 'left' ? 0 : all / 2);
+    if (s.length > 1 && /^[x+$]?\d+$/.test(s)) { for (const c of s) { const w = width(c, size); glyphs(c, cx + w / 2, y, size, fill, line); cx += w; } } else glyphs(s, cx + all / 2, y, size, fill, line); // numbers change all the time: one image per digit
+  }
+  function glyphs(s, x, y, size, fill, line) {
+    const q = size > 40 ? ceil(size / 12) * 12 : ceil(size / 4) * 4, k = size / q, lw = max(3, q * .26), w = width(s, q) + lw + 6, h = q * 1.5 + lw;
+    const c = keep(`t${s}|${q}|${fill}|${line}`, w, h, () => { font(q); g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = line; g.lineWidth = lw; g.lineJoin = 'round'; g.strokeText(s, w / 2, h / 2); g.fillStyle = fill; g.fillText(s, w / 2, h / 2); });
+    g.drawImage(c, x - w * k / 2, y - h * k / 2, w * k, h * k);
+  }
+  const widths = new Map();
+  const width = (s, size) => { let w = widths.get(s); if (w === undefined) { font(100); w = g.measureText(s).width / 100; if (widths.size > 2000) widths.clear(); widths.set(s, w); } return w * size; };
   // text on its own strip, centred
   function tag(s, x, y, size, fill = PAPER, ink = INK, seed = 1, rot = 0) { const w = width(s, size) + size * .9, h = size * 1.45; g.save(); g.translate(x, y); g.rotate(rot); strip(-w / 2, -h / 2, w, h, fill, seed, fill === PAPER ? INK : PAPER, 2.5); txt(s, 0, size * .06, size, ink); g.restore(); }
   const star = (x, y, r, n, a, k = .45) => { g.beginPath(); for (let i = 0; i < n * 2; i++) { const q = a + i * PI / n, d = i % 2 ? r * k : r; g.lineTo(x + cos(q) * d, y + sin(q) * d); } g.closePath(); };
   const circle = (x, y, r) => { g.beginPath(); g.arc(x, y, max(0, r), 0, TAU); };
 
-  const PAD = 128;
+  const PAD = 128, TINT = 10; let tint = null, blobs = null; // tint: a tiny painting of the room, stretched over the floor
   function paintRoom() { // floor and walls once, then one drawImage a frame
-    if (bot) return;
-    const keep = g; bg = canvas((R.w + PAD * 2) * dpr, (R.h + PAD * 2) * dpr); g = bg.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = INK; g.fillRect(0, 0, 2000, 2000); g.translate(PAD, PAD);
+    if (bot) return; tint = canvas(ceil(R.w / TINT), ceil(R.h / TINT));
+    const old = g; bg = canvas((R.w + PAD * 2) * dpr, (R.h + PAD * 2) * dpr); g = bg.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = INK; g.fillRect(0, 0, 2000, 2000); g.translate(PAD, PAD);
     for (let y = 32; y < R.h + 32; y += 64) for (let x = 32; x < R.w + 32; x += 64) spr('floor_' + G.stage % 6, x, y);
     g.fillStyle = INK; g.fillRect(-PAD, R.h, 2000, 400); g.fillRect(R.w, -PAD, 400, 2000);
     for (let y = -80; y < R.h + PAD; y += 64) for (const x of [-32, -96, R.w + 32, R.w + 96]) spr('wall', x, y);
     for (let x = 32; x < R.w; x += 64) { spr('wall', x, -80); spr('wall', x, R.h + 32); spr('wall', x, R.h + 96); spr('wall_front', x, -24); }
     g.strokeStyle = PAPER; g.lineWidth = 3; g.strokeRect(0, 0, R.w, R.h);
     if (R.npcs) for (const n of R.npcs) spr('rug', n.x, n.y + 14);
-    g = keep;
+    g = old;
   }
-  function stain(x, y, k = 1) { // kills leave torn scraps on the floor for the rest of the room
-    if (!bg || bot) return; const q = bg.getContext('2d'); q.save(); q.beginPath(); q.rect(0, 0, R.w, R.h); q.clip();
-    for (let i = 0; i < 6 * k; i++) { q.save(); q.translate(x + rnd(-16, 16) * k, y + rnd(-9, 9) * k); q.rotate(rnd(TAU)); q.fillStyle = rnd() < .6 ? RED : PAPER; q.fillRect(0, 0, rnd(2, 6), rnd(1, 4)); q.restore(); } q.restore();
+  function stain(x, y) { if (bot) return; if (G.splats.length > 45) G.splats.shift(); G.splats.push({ x: x + rnd(-8, 8), y: y + rnd(-6, 6), n: floor(rnd(18)), a: rnd(TAU), k: rnd(.7, 1.3) }); } // a paint splat, never painted into the big floor image
+  const splat = n => keep('splat' + n, 48, 48, () => {
+    let q = n * 131 + 7; const r = () => (q = (q * 16807 + 11) % 2147483647) / 2147483647; g.fillStyle = n % 3 ? NEON[floor(n / 3)] : n % 2 ? RED : NEON[floor(n / 3)];
+    for (let i = 0; i < 13; i++) { const a = r() * TAU, d = i < 4 ? r() * 6 : 6 + r() * 15; g.beginPath(); g.arc(24 + cos(a) * d, 24 + sin(a) * d, i < 4 ? 5 + r() * 4 : 1 + r() * 2.6, 0, TAU); g.fill(); }
+  });
+  function drawTint(real) { // blooms creep outwards on the tiny canvas
+    blobs ||= Object.fromEntries(NEON.map(c => { const b = canvas(32, 32), q = b.getContext('2d'), f = q.createRadialGradient(16, 16, 1, 16, 16, 16); f.addColorStop(0, c); f.addColorStop(1, c + '00'); q.fillStyle = f; q.fillRect(0, 0, 32, 32); return [c, b]; }));
+    if (G.blooms.length && !paused) {
+      const q = tint.getContext('2d'); q.globalAlpha = .09;
+      for (const b of G.blooms) { b.t += real; const r = b.max * (1 - Math.exp(-b.t * 2.6)) / TINT; q.drawImage(blobs[b.c], b.x / TINT - r, b.y / TINT - r, r * 2, r * 2); }
+      cull(G.blooms, b => b.t > 1.1);
+    }
+    g.globalAlpha = min(.62, .3 + G.hype * .002 + (turnt() ? .1 + sin(G.rt * 9) * .06 : 0)); g.drawImage(tint, 0, 0, R.w, R.h); g.globalAlpha = 1;
+    for (const o of G.splats) { const c = splat(o.n), r = 24 * o.k; g.drawImage(c, o.x - r, o.y - r, r * 2, r * 2); }
+  }
+  function drawPops() { // flat paper discs that burst open into rings
+    for (const o of G.pops) {
+      const q = o.t / o.dur, r = o.r * (1 - (1 - q) ** 3);
+      if (q < .42) { g.fillStyle = o.a; circle(o.x, o.y, r); g.fill(); g.fillStyle = o.b; circle(o.x, o.y, r * .7); g.fill(); g.fillStyle = PAPER; circle(o.x, o.y, r * .4); g.fill(); }
+      else { const w = (1 - q) * o.r * .42; g.lineWidth = w; g.strokeStyle = o.a; circle(o.x, o.y, r); g.stroke(); g.strokeStyle = o.b; g.lineWidth = w * .7; circle(o.x, o.y, r * .72); g.stroke(); }
+    }
   }
   const fit = (v, view, lo, hi) => hi - lo <= view ? (lo + hi) / 2 : clamp(v, lo + view / 2, hi - view / 2);
   function camGoal() {
-    const lead = I.aim && G.state === 'play' ? 46 : 0, boss = G.boss && G.boss.find(b => b.hp > 0); let y = p.y - 20 + sin(p.a) * lead;
+    const lead = I.aim && G.state === 'play' ? I.auto ? 12 : 46 : 0, boss = G.boss && G.boss.find(b => b.hp > 0); let y = p.y - 20 + sin(p.a) * lead;
     if (boss) y = clamp((p.y + boss.y) / 2 - 40, p.y - VH / 2 + 190, p.y + VH / 2 - 260); // both of them, but never lose the player
     return [fit(p.x + cos(p.a) * lead, VW, -26, R.w + 26), fit(y, VH, -(safe.t + 118) / Z, R.h + (safe.b + 120) / Z)]; }
   const camSnap = () => { [cam.x, cam.y] = camGoal(); };
@@ -1819,7 +1928,7 @@ const GAME = (() => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.fillStyle = INK; g.fillRect(0, 0, W, H);
     const s = paused ? 0 : G.shake * G.shake * 11; g.save(); g.scale(Z, Z); g.translate(VW / 2 - cam.x + rnd(-s, s), VH / 2 - cam.y + rnd(-s, s));
     if (bg) g.drawImage(bg, -PAD, -PAD, R.w + PAD * 2, R.h + PAD * 2);
-    drawWorld(); g.restore();
+    drawTint(real); drawWorld(); g.restore();
     if (G.flash > 0) { g.globalAlpha = min(1, G.flash * 5); g.fillStyle = PAPER; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
     if (G.intro) drawIntro(); else drawHud();
     if (G.wipe) drawWipe();
@@ -1837,8 +1946,8 @@ const GAME = (() => {
       const q = 1 - w.t / w.T, r = 13; g.strokeStyle = RED; g.lineWidth = 5; if (floor(w.t * 10) % 2 || q < .3) { g.beginPath(); g.moveTo(w.x - r, w.y - r); g.lineTo(w.x + r, w.y + r); g.moveTo(w.x + r, w.y - r); g.lineTo(w.x - r, w.y + r); g.stroke(); }
       g.strokeStyle = PAPER; g.lineWidth = 2; circle(w.x, w.y, 24 * (1 - q) + 8); g.stroke();
     }
-    for (const s of G.shocks) { g.strokeStyle = PAPER; g.lineWidth = 12 * (1 - s.r / s.max) + 3; circle(s.x, s.y, s.r); g.stroke(); g.strokeStyle = RED; g.lineWidth = 3; circle(s.x, s.y, s.r * .82); g.stroke(); }
-    order.length = 0; const add = (o, y, draw) => { o.fy = y; o.draw = draw; order.push(o); };
+    for (const s of G.shocks) { g.strokeStyle = s.c || PAPER; g.lineWidth = 12 * (1 - s.r / s.max) + 3; circle(s.x, s.y, s.r); g.stroke(); g.strokeStyle = RED; g.lineWidth = 3; circle(s.x, s.y, s.r * .82); g.stroke(); }
+    drawPops(); order.length = 0; const add = (o, y, draw) => { o.fy = y; o.draw = draw; order.push(o); };
     for (const o of R.obs) add(o, o.y + o.h, drawObs);
     for (const d of G.drops) add(d, d.y + 6, drawDrop);
     for (const m of G.mobs) if (!m.hide) add(m, m.y + m.foot, drawMob);
@@ -1940,6 +2049,8 @@ const GAME = (() => {
     if (on('speedhack') || p.roll > 0) for (let i = 1; i < 4; i++) { const k = (p.ti - i * 4 + 36) % 18; if (p.trail[k] !== undefined) spr(p.roll > 0 ? 'hero_roll_1' : 'hero_0', p.trail[k], p.trailY[k] + 16, left, 1, 0, .4 - i * .1); }
     if (on('aimclone')) for (let i = 0; i < 2; i++) { const x = altX(i), y = altY(i) + 14; shadow(x, y, 11); spr(p.walk ? 'hero_' + floor(p.anim + i) % 4 : 'hero_idle_0', x, y, left, .85); tag('ALT ' + (i + 1), x, y - 48, 9); }
     shadow(p.x, y, 14);
+    for (let i = 0, n = perk('orbit'); i < n; i++) spr('b_bolt', orbX(i, n), orbY(i, n), false, 1.5, G.t * 5);
+    if (turnt()) { g.strokeStyle = NEON[floor(G.rt * 14) % 6]; g.lineWidth = 4; star(p.x, p.y - 6, 36, 9, G.rt * 4, .8); g.stroke(); }
     if (on('godmode')) { g.strokeStyle = floor(G.rt * 14) % 2 ? RED : PAPER; g.lineWidth = 4; star(p.x, p.y - 6, 40, 10, G.rt * 3, .8); g.stroke(); }
     if (p.inv > 0 && floor(G.rt * 16) % 2 && R.hits && G.state === 'play') return;
     if (p.roll > 0) { spr('hero_roll_' + clamp(floor((1 - p.roll / D.hero.roll.time) * 3), 0, 2), p.x, y, cos(p.rollA) < 0); return; }
@@ -1959,7 +2070,7 @@ const GAME = (() => {
   function drawHud() {
     btns.length = 0; const x0 = safe.l + 10, y0 = safe.t + 8, right = W - safe.r - 10, per = 7;
     for (let i = 0; i < p.max; i++) spr(i < p.hp ? 'heart' : 'heart_empty', x0 + 9 + (i % per) * 17, y0 + 9 + floor(i / per) * 16, false, 1 + (p.hp <= 2 && i < p.hp ? abs(sin(G.rt * 6)) * .25 : 0));
-    const y1 = y0 + (p.max > per ? 38 : 23), cw = max(62, width(S.coins, 15) + 34); strip(x0, y1, cw, 22, PAPER, 2); spr('coin_0', x0 + 13, y1 + 11); txt(S.coins, x0 + 25, y1 + 12, 15, INK, null, 'left');
+    const y1 = y0 + 7 + 16 * ceil(p.max / per), cw = max(62, width(S.coins, 15) + 34); strip(x0, y1, cw, 22, PAPER, 2); spr('coin_0', x0 + 13, y1 + 11); txt(S.coins, x0 + 25, y1 + 12, 15, INK, null, 'left');
     strip(x0 + cw + 6, y1, 44, 22, PAPER, 3); spr('key', x0 + cw + 19, y1 + 11, false, .85); txt(S.keys, x0 + cw + 33, y1 + 12, 15, INK, null, 'left');
     const px = right - 19, py = y0 + 19; strip(px - 18, py - 18, 36, 36, PAPER, 6); g.fillStyle = INK; g.fillRect(px - 8, py - 9, 6, 18); g.fillRect(px + 2, py - 9, 6, 18); btn('pause', px, py, 26);
     const bw = min(130, W - 226), bx = px - 28 - bw, hot = G.ban > 0 || G.heat > 75, by = y0 + (G.heat > 75 ? sin(G.rt * 30) * 1.2 : 0); strip(bx, by, bw, 20, INK, 7, PAPER, 3); g.fillStyle = hot ? RED : redDots; g.fillRect(bx + 3, by + 3, (bw - 6) * min(1, G.heat / 100), 14); txt(G.ban > 0 ? `BANNED ${ceil(G.ban)}` : 'BAN METER', bx + bw / 2, by + 11, 12, PAPER, INK);
@@ -1975,12 +2086,15 @@ const GAME = (() => {
     if (G.quest) { const q = G.quest, s = q.done ? 'QUEST DONE: CLEAR THE ROOM' : q.text.toUpperCase() + (q.goal > 1 ? ` ${q.n}/${q.goal}` : ''), z = 13 + q.pop * 8; strip(x0, y, width(s, z) + 16, 21, q.done ? RED : PAPER, 9); txt(s, x0 + 8, y + 12, z, q.done ? PAPER : INK, null, 'left'); y += 28; }
     if (R.cheat && !R.clear) { const own = R.needs.filter(has), s = own.length ? 'USE ' + own.map(id => D.hacks[id].name).join(' OR ') : S.keys ? 'OPEN THE CHEST' : 'TAKE THE KEY OFF THE LEAKER'; strip(x0, y, width(s, 14) + 16, 23, RED, 12, PAPER); txt(s, x0 + 8, y + 12, 14, PAPER, null, 'left'); y += 28; }
     if (G.streak > 4) { const q = G.streak / D.nuke.streak, w = 112; strip(x0, y, w, 21, INK, 13, PAPER); g.fillStyle = RED; g.fillRect(x0 + 3, y + 3, (w - 6) * q, 15); txt(`STREAK ${G.streak}/${D.nuke.streak}`, x0 + w / 2, y + 12, 13); }
-    if (G.combo > 2) { const k = 1 + G.comboPop * 2; g.save(); g.translate(right - 36, safe.t + 150); g.rotate(-.12); txt('x' + G.combo, 0, 0, 32 * k, G.combo > 9 ? RED : PAPER, G.combo > 9 ? PAPER : INK); g.fillStyle = PAPER; g.fillRect(-24, 21, 16 * G.comboT, 4); g.restore(); }
+    if (G.combo > 2) { const k = 1 + G.comboPop * 2; g.save(); g.translate(right - 40, safe.t + 128); g.rotate(-.12); txt('x' + G.combo, 0, 0, 30 * k, G.combo > 9 ? NEON[floor(G.combo / 5) % 6] : PAPER, INK); g.restore(); }
+    if (G.hype > 1) { const w = 84, x = right - w, y = safe.t + 148, c = turnt() ? NEON[floor(G.rt * 12) % 6] : NEON[min(5, floor(G.hype / 17))]; strip(x, y, w, 17, INK, 31, PAPER, 3); g.fillStyle = c; g.fillRect(x + 3, y + 3, (w - 6) * (turnt() ? G.turnt / D.hype.turnt : G.hype / 100), 11); txt(turnt() ? 'TURNT' : 'HYPE', x + w / 2, y + 9.5, 12, PAPER, INK); }
+    { const q = min(1, G.pxp / (D.perkXp.first + D.perkXp.step * G.lv)); g.fillStyle = INK; g.fillRect(0, H - 7, W, 7); g.fillStyle = NEON[G.lv % 6]; g.fillRect(0, H - 5, W * q, 5); }
+    if (turnt()) edge(9 + sin(G.rt * 16) * 4, NEON[floor(G.rt * 10) % 6]);
     if (G.hurt > 0 || p.hp === 1) edge(G.hurt > 0 ? G.hurt * 34 : 5 + sin(G.rt * 6) * 3);
     arrows(); if (G.state !== 'dead') drawButtons(right); if (G.nuking !== null) drawCountdown(); drawBanner(); drawSticks();
   }
-  function edge(d) { // torn red border
-    g.fillStyle = RED;
+  function edge(d, c = RED) { // torn border
+    g.fillStyle = c;
     for (let i = 0; i < 2; i++) {
       g.save(); if (i) { g.translate(W, H); g.rotate(PI); } g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); for (let x = W; x >= 0; x -= 26) g.lineTo(x, d * (.5 + abs(sin(x * 7.7)) * .7)); g.fill();
       g.beginPath(); g.moveTo(0, 0); g.lineTo(0, H); for (let y = H; y >= 0; y -= 30) g.lineTo(d * (.4 + abs(sin(y * 5.3)) * .6), y); g.fill(); g.restore();
@@ -2053,12 +2167,22 @@ const GAME = (() => {
   const stickL = { on: false }, stickR = { on: false }, mouse = { x: 0, y: 0, used: false, down: false }, keys = {}; let tap = null;
   function readInput() {
     let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), my = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
-    if (stickL.on) { mx = (stickL.x - stickL.x0) / 40; my = (stickL.y - stickL.y0) / 40; if (hypot(mx, my) < .18) mx = my = 0; }
-    I.mx = mx; I.my = my; I.fire = I.aim = false;
+    if (stickL.on) { mx = (stickL.x - stickL.x0) / 22; my = (stickL.y - stickL.y0) / 22; if (hypot(mx, my) < .25) mx = my = 0; } // full speed after a small push
+    I.mx = mx; I.my = my; I.fire = I.aim = I.auto = false;
     if (stickR.on) {
       const dx = stickR.x - stickR.x0, dy = stickR.y - stickR.y0; if (hypot(dx, dy) > 12) { stickR.moved = true; I.a = assist(atan2(dy, dx)); }
       I.aim = I.fire = stickR.moved || performance.now() - stickR.t > 180;
     } else if (mouse.used) { I.a = atan2((mouse.y - H / 2) / Z + cam.y - p.y + 4, (mouse.x - W / 2) / Z + cam.x - p.x); I.aim = true; I.fire = mouse.down; }
+    else { const m = target(); if (m) { const l = hypot(m.x - p.x, m.y - p.y) / 480 * .7; I.a = atan2(m.y - 6 + m.vy * l - p.y + 4, m.x + m.vx * l - p.x); I.aim = I.fire = I.auto = true; } }
+  }
+  function target() { // the nearest mob with nothing in the way, else the nearest
+    let best = null, bd = 1e9;
+    for (const m of G.mobs) {
+      if (!canHit(m)) continue; const dx = m.x - p.x, dy = m.y - p.y, l = hypot(dx, dy); if (l > 340 && !m.boss) continue; let d = l;
+      if (!on('wallhack')) for (let i = 1; i < 6; i++) if (wallAt(p.x + dx * i / 6, p.y + dy * i / 6)) { d += 300; break; }
+      if (d < bd) { bd = d; best = m; }
+    }
+    return best;
   }
   // thumbs are blunt: bend up to 6 degrees towards a mob that is nearly on the line
   function assist(a) { let best = .1, r = a; for (const m of G.mobs) { if (!canHit(m) || m.fast) continue; const d = turn(a, atan2(m.y - p.y, m.x - p.x)); if (abs(d) < best) { best = abs(d); r = a + d * .7; } } return r; }
@@ -2069,18 +2193,18 @@ const GAME = (() => {
     if (G.intro) { if (G.intro.t > .5) G.intro.t = max(G.intro.t, 2.35); return; }
     for (const b of btns) if (hypot(x - b.x, y - b.y) < b.r) { if (b.id === 'nuke') tap = { id: e.pointerId, x, y, t: performance.now() }; else press(b.id, b.i); return; }
     if (e.pointerType === 'mouse') { mouse.used = true; mouse.x = x; mouse.y = y; if (e.button === 2) I.roll = true; else mouse.down = true; return; }
-    mouse.used = false; const s = x < W / 2 ? stickL : stickR; if (s.on) return;
+    mouse.used = false; const s = stickL.on ? stickR : stickL; if (s.on) return; // first thumb moves, wherever it lands. The second one aims.
     s.on = true; s.id = e.pointerId; s.x = s.x0 = x; s.y = s.y0 = y; s.t = performance.now(); s.moved = false;
   }
   function move(e) {
     if (!GAME.running) return; const [x, y] = at(e); if (e.pointerType === 'mouse') { mouse.x = x; mouse.y = y; return; }
-    for (const s of [stickL, stickR]) if (s.on && s.id === e.pointerId) { s.x = x; s.y = y; const dx = x - s.x0, dy = y - s.y0, l = hypot(dx, dy); if (l > 58) { s.x0 = x - dx / l * 58; s.y0 = y - dy / l * 58; } } // the base follows the thumb
+    for (const s of [stickL, stickR]) if (s.on && s.id === e.pointerId) { s.x = x; s.y = y; const dx = x - s.x0, dy = y - s.y0, l = hypot(dx, dy), far = s === stickL ? 34 : 58; if (l > 10) s.moved = true; if (l > far) { s.x0 = x - dx / l * far; s.y0 = y - dy / l * far; } } // the base follows the thumb
   }
   function up(e) {
     if (!GAME.running) return; const now = performance.now(), ok = e.type === 'pointerup';
     if (tap?.id === e.pointerId) { const [x, y] = at(e); if (ok && now - tap.t < 500 && hypot(x - tap.x, y - tap.y) < 20) I.nuke = true; tap = null; return; }
     if (e.pointerType === 'mouse') { mouse.down = false; return; }
-    for (const s of [stickL, stickR]) if (s.on && s.id === e.pointerId) { s.on = false; if (ok && s === stickR && !s.moved && now - s.t < 180) I.roll = true; }
+    for (const s of [stickL, stickR]) if (s.on && s.id === e.pointerId) { s.on = false; if (ok && !s.moved && now - s.t < 200) I.roll = true; }
   }
   function letGo() { stickL.on = stickR.on = mouse.down = false; tap = null; for (const k in keys) keys[k] = false; I.mx = I.my = 0; I.fire = I.aim = I.roll = I.swap = I.use = I.nuke = false; I.hack = -1; }
   function key(e) {
@@ -2092,9 +2216,11 @@ const GAME = (() => {
   }
 
   // ---------- loop ----------
-  let raf = 0, prev = 0, acc = 0;
+  let raf = 0, prev = 0, acc = 0, slowFor = 0;
   function frame(now) {
-    raf = requestAnimationFrame(frame); let dt = clamp((now - prev) / 1000, 0, .1); prev = now; if (abs(dt - STEP) < .004) dt = STEP; // snap to vsync so 60 Hz never judders
+    raf = requestAnimationFrame(frame); let dt = clamp((now - prev) / 1000, 0, .1); prev = now;
+    slowFor = paused || dt > .09 ? 0 : max(0, slowFor + (dt > .0215 ? dt : -dt * .5)); // a phone that keeps missing frames gets a softer picture
+    if (slowFor > 1.5 && maxDpr > 1.25) { maxDpr = maxDpr > 1.5 ? 1.5 : 1.25; slowFor = 0; resize(); kept.clear(); paintRoom(); camSnap(); } if (abs(dt - STEP) < .004) dt = STEP; // snap to vsync so 60 Hz never judders
     if (!paused) { acc += dt; while (acc >= STEP - 1e-6) { acc -= STEP; readInput(); step(); if (!G || paused) break; } }
     if (G) draw(dt);
   }
@@ -2111,8 +2237,8 @@ const GAME = (() => {
       if (!cv) boot(); cancelAnimationFrame(raf); letGo(); resize(); for (const q of PARTS) q.life = 0; for (const k in heard) delete heard[k]; whites = {};
       const st = SAVE.stats(), guns = ['fingers']; if (S.gun !== 'fingers') guns.push(S.gun); stage = clamp(stage, 0, D.stages.length - 1);
       G = { stage, ri: 0, st, t: 0, rt: 0, time: 0, stageT: 0, stop: 0, lastStop: -1, slow: 0, shake: 0, flash: 0, hurt: 0, state: 'play', endT: 0, heat: 0, ban: 0, combo: 0, comboT: 0, comboPop: 0, killT: [], streak: 0, nuke: false, nuking: null, nukes: 0, siren: 0, kills: 0, coins: 0, purse: 0, xp: 0, ups: 0, unlocked: [], gifts: [], evaded: false, altCd: 0, quest: null, banner: null, wipe: null, intro: null, boss: null, near: null,
-        mobs: [], shots: [], foes: [], drops: [], texts: [], zones: [], warns: [], fx: [], shocks: [], clouds: [], hacks: S.loadout.map(id => ({ id, t: 0, dur: SAVE.hackDur(id) })) };
-      p = G.p = { x: 0, y: 0, vx: 0, vy: 0, px: 0, py: 0, r: 11, hp: st.hp, max: st.hp, a: 0, guns, gi: guns.length - 1, ammo: {}, cd: 0, roll: 0, rollCd: 0, rollA: 0, inv: 0, swapT: 0, spool: 0, climb: 0, spinA: 0, kick: 0, muzzle: 0, side: 1, anim: 0, walk: false, trail: [], trailY: [], ti: 0 };
+        mobs: [], shots: [], foes: [], drops: [], texts: [], zones: [], warns: [], fx: [], shocks: [], clouds: [], booms: [], blooms: [], pops: [], splats: [], hype: 0, hypeT: 0, turnt: 0, pxp: 0, lv: 0, picks: 0, hacks: S.loadout.map(id => ({ id, t: 0, dur: SAVE.hackDur(id) })) };
+      p = G.p = { x: 0, y: 0, vx: 0, vy: 0, px: 0, py: 0, r: 11, hp: st.hp, max: st.hp, a: 0, guns, gi: guns.length - 1, ammo: {}, cd: 0, roll: 0, rollCd: 0, rollA: 0, inv: 0, swapT: 0, spool: 0, climb: 0, spinA: 0, kick: 0, muzzle: 0, side: 1, anim: 0, walk: false, perks: {}, leech: 0, adT: 2, trail: [], trailY: [], ti: 0 };
       for (const id of guns) p.ammo[id] = fullAmmo(id);
       S.runs++; GAME.running = true; paused = false; loadRoom(); SFX.music('s' + stage); G.wipe = { t: .33, fn: null, label: D.stages[stage].place }; prev = performance.now(); acc = 0; if (!bot) raf = requestAnimationFrame(frame);
     },
@@ -2363,6 +2489,13 @@ const UI = (() => {
     el.append(f); setTimeout(() => f.remove(), 900);
   }
 
+  /* ---------- pick a perk ---------- */
+  function perk(ids, done) {
+    const el = over('perks', `${cutout('LEVEL UP')}${ids.map(({ id, have }, i) => { const d = DATA.perks[id]; return `<button class="perk torn c${i}" data-id="${id}" style="animation-delay:${i * .07}s"><span class="ic">${fit(d.icon, 74, 58)}</span><span class="grow"><b>${d.name}</b>${d.desc}</span><em>${have ? 'LV ' + (have + 1) : 'NEW'}</em></button>`; }).join('')}<p class="hint">PICK ONE. IT LASTS THIS RUN.</p>`, 'level up, pick a perk');
+    const t0 = performance.now(); // thumbs are still on the screen when this opens
+    el.onclick = e => { const b = e.target.closest('[data-id]'); if (!b || performance.now() - t0 < 350) return; feel('success', 'buy'); close(el, false); done(b.dataset.id); };
+  }
+
   /* ---------- NPC shop ---------- */
   const reward = w => typeof w === 'string' ? w : Object.entries(w || {}).map(([k, v]) => ({ hack: `${DATA.rarity[v] ? DATA.rarity[v].name : ''} HACK`, gun: `${DATA.rarity[v] ? DATA.rarity[v].name : ''} GUN`, keys: `${v} KEYS`, coins: `${v} COINS`, heart: `${v} HEART` })[k] || k).join(' + ');
   function shop({ npc, line, offers = [], quest }, onPick, onClose) {
@@ -2411,6 +2544,10 @@ const UI = (() => {
   }
 
   /* ---------- results ---------- */
+  function next() { // the nearest thing worth one more run
+    const g = Object.entries(DATA.guns).filter(([id, g]) => !s.guns.includes(id) && g.price).sort((a, b) => a[1].price - b[1].price)[0]; if (!g) return '';
+    const left = g[1].price - s.coins; return `<p class="next">${fit('gunbig_' + g[0], 70, 40)}${left > 0 ? `${num(left)} COINS TO GO: ${g[1].name}` : `YOU CAN BUY THE ${g[1].name}`}</p>`;
+  }
   function results({ win, stage: at = 0, kills = 0, coins = 0, time = 0, xp = 0, ups = 0, unlocked = [], nukes = 0 }) {
     closeAll();
     const loot = unlocked.map(u => typeof u === 'string' ? { kind: DATA.guns[u] ? 'gun' : 'hack', id: u } : u).filter(u => u && (DATA.hacks[u.id] || DATA.guns[u.id]));
@@ -2421,7 +2558,7 @@ const UI = (() => {
       <div class="tally torn">${nukes > 0 ? `<div class="nuked">${fit('nuke', 60, 40)}${nukes > 1 ? `${nukes} NUKES` : 'NUKE'} DROPPED</div>` : ''}<div class="line">KILLS<b data-n="kills">0</b></div><div class="line">COINS<b data-n="coins">0</b></div><div class="line">TIME<b>${clock(time)}</b></div>
         <div><div class="row" style="justify-content:space-between;font-size:20px"><span data-lv></span><span>+${num(xp)} XP</span></div><div class="xpbar"><b></b></div></div>
         ${loot.length ? `<div class="loot">${loot.map(u => `<div class="cell">${u.kind === 'gun' ? gunSmall(u.id) : hackFrame(u.id)}${item(u.kind, u.id).name}</div>`).join('')}</div>` : ''}</div>
-      <button class="btn big" data-x="again">RUN AGAIN</button><button class="btn alt" data-x="home">HOME${dots.guns() || dots.upgrades() ? '<i class="dot" aria-label="you can afford something"></i>' : ''}</button>`, win ? 'you win' : 'run over');
+      ${next()}<button class="btn big" data-x="again">RUN AGAIN</button><button class="btn alt" data-x="home">HOME${dots.guns() || dots.upgrades() ? '<i class="dot" aria-label="you can afford something"></i>' : ''}</button>`, win ? 'you win' : 'run over');
     const q = x => el.querySelector(x), bar = q('.xpbar > b');
     let level = s.level - ups;
     const label = () => { q('[data-lv]').textContent = `LEVEL ${level}`; };
@@ -2442,15 +2579,15 @@ const UI = (() => {
 
   /* ---------- starting a run ---------- */
   function start() {
-    if (!s.tips) return tips();
+    if (s.tips !== 2) return tips();
     hide(); tear(); game('start', { stage: s.stage });
   }
   function tips() {
     const phone = d => `<svg width="62" height="92" viewBox="0 0 62 92" aria-hidden="true" fill="none" stroke="#0b0909" stroke-width="4"><path fill="#f3efe6" d="M3 4L59 3L60 89L2 90Z"/>${d}</svg>`;
-    const el = over('tips', `<div class="tip torn">${phone('<path d="M31 4V90" stroke-dasharray="6 6" stroke-width="3"/><circle cx="17" cy="60" r="10" fill="#c80614"/>')}LEFT THUMB MOVES</div>
-      <div class="tip torn" style="animation-delay:.1s">${phone('<path d="M31 4V90" stroke-dasharray="6 6" stroke-width="3"/><circle cx="46" cy="60" r="10" fill="#c80614"/>')}RIGHT THUMB SHOOTS. TAP TO ROLL</div>
+    const el = over('tips', `<div class="tip torn">${phone('<path d="M31 4V90" stroke-dasharray="6 6" stroke-width="3"/><circle cx="17" cy="60" r="10" fill="#c80614"/>')}ONE THUMB MOVES. HE SHOOTS BY HIMSELF</div>
+      <div class="tip torn" style="animation-delay:.1s">${phone('<path d="M31 4V90" stroke-dasharray="6 6" stroke-width="3"/><circle cx="46" cy="60" r="10" fill="#c80614"/>')}TAP TO ROLL. A SECOND THUMB AIMS</div>
       <div class="tip torn" style="animation-delay:.2s">${pic('hack_aimbot', 60)}PRESS A HACK TO CHEAT</div><button class="btn">GOT IT</button>`, 'how to play');
-    el.querySelector('.btn').onclick = () => { feel('medium', 'tap'); s.tips = true; SAVE.persist(); close(el, false); start(); };
+    el.querySelector('.btn').onclick = () => { feel('medium', 'tap'); s.tips = 2; SAVE.persist(); close(el, false); start(); };
   }
 
   /* ---------- buttons ---------- */
@@ -2506,7 +2643,7 @@ const UI = (() => {
   shapes(); sound(); layout();
   Promise.all([ART.load(), document.fonts.load('16px A')]).catch(() => {}).then(() => { if (!running() && !screen) show('home'); });
 
-  return { show, chest, shop, pause, results };
+  return { show, chest, perk, shop, pause, results };
 })();
 </script>
 </body>
