@@ -914,7 +914,7 @@ const GAME = (() => {
 
   let G = null, p = null, R = null; // run, hero, room
   let paused = false, bot = null;
-  const I = { mx: 0, my: 0, a: 0, aim: false, auto: false, fire: false, roll: false, hack: -1, swap: false, use: false, nuke: false };
+  const I = { mx: 0, my: 0, a: 0, aim: false, fire: false, roll: false, hack: -1, swap: false, use: false, nuke: false };
 
   // ---------- small helpers ----------
   const heard = {};
@@ -1949,7 +1949,7 @@ const GAME = (() => {
   }
   const fit = (v, view, lo, hi) => hi - lo <= view ? (lo + hi) / 2 : clamp(v, lo + view / 2, hi - view / 2);
   function camGoal() {
-    const lead = I.aim && G.state === 'play' ? I.auto ? 12 : 46 : 0, boss = G.boss && G.boss.find(b => b.hp > 0); let x = p.x + cos(p.a) * lead, y = p.y - 10 + sin(p.a) * lead;
+    const lead = I.aim && G.state === 'play' ? 46 : 0, boss = G.boss && G.boss.find(b => b.hp > 0); let x = p.x + cos(p.a) * lead, y = p.y - 10 + sin(p.a) * lead;
     if (boss) { x = clamp((p.x + boss.x) / 2, p.x - VW / 2 + 120, p.x + VW / 2 - 120); y = clamp((p.y + boss.y) / 2 - 20, p.y - VH / 2 + 70, p.y + VH / 2 - 90); } // both of them, but never lose the player
     return [fit(x, VW, -26 - safe.l / Z, R.w + 26 + safe.r / Z), fit(y, VH, -(safe.t + 62) / Z, R.h + (safe.b + 34) / Z)]; }
   const camSnap = () => { [cam.x, cam.y] = camGoal(); };
@@ -1978,7 +1978,7 @@ const GAME = (() => {
       g.strokeStyle = PAPER; g.lineWidth = 2; circle(w.x, w.y, 24 * (1 - q) + 8); g.stroke();
     }
     for (const s of G.shocks) { g.strokeStyle = s.c || PAPER; g.lineWidth = 12 * (1 - s.r / s.max) + 3; circle(s.x, s.y, s.r); g.stroke(); g.strokeStyle = RED; g.lineWidth = 3; circle(s.x, s.y, s.r * .82); g.stroke(); }
-    drawPops(); order.length = 0; const add = (o, y, draw) => { o.fy = y; o.draw = draw; order.push(o); };
+    drawPops(); drawAim(); order.length = 0; const add = (o, y, draw) => { o.fy = y; o.draw = draw; order.push(o); };
     for (const o of R.obs) add(o, o.y + o.h, drawObs);
     for (const d of G.drops) add(d, d.y + 6, drawDrop);
     for (const m of G.mobs) if (!m.hide) add(m, m.y + m.foot, drawMob);
@@ -2074,6 +2074,11 @@ const GAME = (() => {
     if (z) shadow(b.x, b.y, 6);
     spr(b.spr, b.x, b.y - z, false, b.burn ? .7 + b.t * 2.4 : b.fall ? .8 : b.boost ? 1.2 : tr > 1 ? 1.25 : 1, a, b.burn ? max(.2, 1 - b.t / b.T * .7) : 1, b.boost && b.vx < 0 ? -1 : 1); // trucks stay on their wheels
   }
+  function drawAim() { // where the shots will go, and who the gun has settled on
+    if (!I.aim || G.state !== 'play' || p.roll > 0) return; const c = cos(p.a), v = sin(p.a), m = lock && !lock.dead ? lock : null, end = m ? hypot(m.x - p.x, m.y - p.y) - m.r - 10 : 230; g.fillStyle = m ? RED : PAPER;
+    for (let d = 48; d < end; d += 13) { const x = p.x + c * d, y = p.y - 4 + v * d; if (wallAt(x, y)) break; g.fillRect(x - 1.6, y - 1.6, 3.2, 3.2); }
+    if (m) { const r = m.r + 11 + sin(G.rt * 10) * 1.5; g.strokeStyle = INK; g.lineWidth = 5; for (let i = 0; i < 2; i++) { g.beginPath(); for (let k = 0; k < 4; k++) { const a = G.rt * 1.5 + k * PI / 2; g.moveTo(m.x + cos(a) * r, m.y - 6 + sin(a) * r); g.arc(m.x, m.y - 6, r, a, a + .8); } g.stroke(); g.strokeStyle = RED; g.lineWidth = 2.5; } }
+  }
   function drawHero() {
     const y = p.fy; if (G.state === 'dead') { shadow(p.x, y, 16); spr('hero_dead', p.x, y); return; }
     const spin = on('spinbot'), a = spin ? p.spinA : p.a, left = cos(a) < 0, id = p.guns[p.gi], alpha = on('noclip') ? .5 : 1;
@@ -2086,8 +2091,11 @@ const GAME = (() => {
     if (p.inv > 0 && floor(G.rt * 16) % 2 && R.hits && G.state === 'play') return;
     if (p.roll > 0) { spr('hero_roll_' + clamp(floor((1 - p.roll / D.hero.roll.time) * 3), 0, 2), p.x, y, cos(p.rollA) < 0); return; }
     const gun = () => {
-      const k = p.kick, hx = p.x + (left ? -8 : 8) + cos(a) * (6 - k), hy = p.y - 1 + sin(a) * (6 - k) + p.swapT * 30, j = id === 'minigun' && p.spool > .3 ? rnd(-1.5, 1.5) : 0, s = left ? -1 : 1;
+      const k = p.kick, sx = p.x + (left ? -7 : 7), sy = p.y - 3, c = cos(a), v = sin(a), far = 15 - k, hx = sx + c * far, hy = sy + v * far + p.swapT * 30, j = id === 'minigun' && p.spool > .3 ? rnd(-1.5, 1.5) : 0, s = left ? -1 : 1;
+      g.globalAlpha = alpha; g.lineCap = 'round'; for (const [w, col] of [[14, PAPER], [10.5, INK]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(sx, sy); g.lineTo(hx - c * 3, hy - v * 3); g.stroke(); }
+      g.strokeStyle = PAPER; g.lineWidth = 1.4; for (const q of [.25, .6]) { const x = sx + (hx - sx) * q, y = sy + (hy - sy) * q; g.beginPath(); g.moveTo(x - v * 4.5, y + c * 4.5); g.lineTo(x + v * 4.5, y - c * 4.5); g.stroke(); } g.lineCap = 'butt'; g.globalAlpha = 1;
       spr(id === 'fingers' ? 'hero_hand' : 'gun_' + id, hx + j, hy + j, false, 1, a - s * (k * .04 + p.climb * .5), alpha, s);
+      if (id !== 'fingers') { g.globalAlpha = alpha; g.fillStyle = PAPER; g.strokeStyle = INK; g.lineWidth = 2; circle(hx + j, hy + 1.5 + j, 5.2); g.fill(); g.stroke(); g.lineWidth = 1.2; g.beginPath(); for (const q of [-1.6, 1.2]) { g.moveTo(hx + j + c * 1 - v * q, hy + 1.5 + j + v * 1 + c * q); g.lineTo(hx + j + c * 5 - v * q, hy + 1.5 + j + v * 5 + c * q); } g.stroke(); g.globalAlpha = 1; } // fist round the grip
       if (p.muzzle > 0 && id !== 'flamer') { const l = id === 'fingers' ? 16 : 30, r = 7 + KICK[id] * 20, mx = hx + cos(a) * l, my = hy + sin(a) * l, q = rnd(TAU); g.fillStyle = PAPER; g.strokeStyle = INK; g.lineWidth = 2; star(mx, my, r, 5, q); g.fill(); g.stroke(); g.fillStyle = RED; star(mx, my, r * .45, 5, q); g.fill(); }
     };
     if (sin(a) < -.6) gun();
@@ -2117,7 +2125,7 @@ const GAME = (() => {
     if (G.quest) { const q = G.quest, s = q.done ? 'QUEST DONE: CLEAR THE ROOM' : q.text.toUpperCase() + (q.goal > 1 ? ` ${q.n}/${q.goal}` : ''), z = 13 + q.pop * 8; strip(x0, y, width(s, z) + 16, 21, q.done ? RED : PAPER, 9); txt(s, x0 + 8, y + 12, z, q.done ? PAPER : INK, null, 'left'); y += 28; }
     if (R.cheat && !R.clear) { const own = R.needs.filter(has), s = own.length ? 'USE ' + own.map(id => D.hacks[id].name).join(' OR ') : S.keys ? 'OPEN THE CHEST' : 'TAKE THE KEY OFF THE LEAKER'; strip(x0, y, width(s, 14) + 16, 23, RED, 12, PAPER); txt(s, x0 + 8, y + 12, 14, PAPER, null, 'left'); y += 28; }
     if (G.streak > 4) { const q = G.streak / D.nuke.streak, w = 112; strip(x0, y, w, 21, INK, 13, PAPER); g.fillStyle = RED; g.fillRect(x0 + 3, y + 3, (w - 6) * q, 15); txt(`STREAK ${G.streak}/${D.nuke.streak}`, x0 + w / 2, y + 12, 13); }
-    if (G.combo > 2) { const k = 1 + G.comboPop * 2; g.save(); g.translate(right - 26, y0 + 62); g.rotate(-.12); txt('x' + G.combo, 0, 0, 30 * k, G.combo > 9 ? NEON[floor(G.combo / 5) % 6] : PAPER, INK); g.restore(); }
+    if (G.combo > 2) { const k = 1 + G.comboPop * 2; g.save(); g.translate(bx + bw / 2, y0 + 84); g.rotate(-.12); txt('x' + G.combo, 0, 0, 30 * k, G.combo > 9 ? NEON[floor(G.combo / 5) % 6] : PAPER, INK); g.restore(); }
     if (G.hype > 1) { const w = 84, x = bx + bw / 2 - w / 2, y = y0 + 46, c = turnt() ? NEON[floor(G.rt * 12) % 6] : NEON[min(5, floor(G.hype / 17))]; strip(x, y, w, 17, INK, 31, PAPER, 3); g.fillStyle = c; g.fillRect(x + 3, y + 3, (w - 6) * (turnt() ? G.turnt / D.hype.turnt : G.hype / 100), 11); txt(turnt() ? 'TURNT' : 'HYPE', x + w / 2, y + 9.5, 12, PAPER, INK); }
     { const q = min(1, G.pxp / (D.perkXp.first + D.perkXp.step * G.lv)); g.fillStyle = INK; g.fillRect(0, H - 7, W, 7); g.fillStyle = NEON[G.lv % 6]; g.fillRect(0, H - 5, W * q, 5); }
     if (turnt()) edge(9 + sin(G.rt * 16) * 4, NEON[floor(G.rt * 10) % 6]);
@@ -2138,14 +2146,11 @@ const GAME = (() => {
   }
   function arrows() { for (const m of G.mobs) if (!m.hide) point(m.x, m.y, m.boss ? 12 : 8, RED); if (!R.clear || G.state !== 'play') return; point(R.w / 2, -20, 14, PAPER); if (R.chest && !R.chest.open) point(R.chest.x, R.chest.y, 10, PAPER); }
   function drawButtons(right) {
-    const cx = right - 34, cy = H - safe.b - 48, id = p.guns[p.gi], d = D.guns[id], n = G.hacks.length, inner = min(n, n > 4 ? 3 : 4);
+    const cx = right - 26, cy = H - safe.b - 46, id = p.guns[p.gi], d = D.guns[id], n = G.hacks.length, up = max(1, floor((cy - 154 - safe.t) / 60) + 1);
     disc(cx, cy, 34, PAPER); const gw = ART.size('gun_' + id)[0], k = min(1.4, 52 / gw); spr('gun_' + id, cx - gw * k * .2, cy - 4, false, k);
     txt(d.coinPerShot ? '$1' : d.ammo === Infinity ? 'INF' : p.ammo[id], cx, cy + 20, 14, p.ammo[id] < d.ammo * .2 ? RED : INK, PAPER); btn('swap', cx, cy, 38);
     if (p.guns.length > 1) tag('SWAP', cx, cy + 37, 9, INK, PAPER);
-    for (let i = 0; i < n; i++) { // an arc around the gun, a second one outside it from the fifth hack on
-      const out = i >= inner, k = out ? i - inner : i, m = out ? n - inner : inner, rad = out ? 172 : m > 3 ? 118 : 104, span = out ? .4 * m : PI / 2, a = PI + PI / 4 + (m > 1 ? (k / (m - 1) - .5) * span : 0);
-      hackBtn(G.hacks[i], cx + 8 + cos(a) * rad, cy + 8 + sin(a) * rad, i);
-    }
+    for (let i = 0; i < n; i++) i < up ? hackBtn(G.hacks[i], cx + 4, cy - 68 - i * 60, i) : hackBtn(G.hacks[i], cx - 70 - (i - up) * 60, cy + 10, i); // up the edge, then along the bottom
     if (G.near) { const y = H - safe.b - 44; tag('TAKE ' + D.guns[G.near.id].name, W / 2, y, 17, RED, PAPER); btn('use', W / 2, y, 52); }
     if (G.nuke) { // top middle, far from both thumbs, and it fires on a clean tap only
       const x = right - 19 - 28 - min(130, W - 226) - 56, y = safe.t + (W < 700 ? 98 : 52), b = abs(sin(G.rt * 4)), r = 30 + b * 4; g.fillStyle = RED; star(x, y, r + 12, 14, G.rt * .8, .8); g.fill(); disc(x, y, r, b > .5 ? RED : PAPER, RED); spr('nuke', x, y, false, .85 + b * .1); tag('NUKE', x, y + 42, 15, RED, PAPER, 14); btn('nuke', x, y, 36);
@@ -2171,6 +2176,10 @@ const GAME = (() => {
     g.save(); g.translate(W / 2 + (1 - q) * (b.t < 1 ? -W : W), H * .32); g.rotate(-.035); strip(-W / 2 - 20, -size * .72, W + 40, size * 1.44, b.red ? RED : PAPER, 15, b.red ? PAPER : INK, 5); txt(b.s, 0, 2, size, b.red ? PAPER : INK); if (b.sub) tag(b.sub, 0, size * .98, 15, INK, PAPER, 16); g.restore();
   }
   function drawSticks() {
+    if (!mouse.used && G.state === 'play') { // resting places for both thumbs
+      g.globalAlpha = .45; g.strokeStyle = PAPER; g.lineWidth = 2; g.setLineDash([6, 7]); const y = H - safe.b - 96, l = safe.l + 104, r = W - safe.r - 170;
+      if (!stickL.on) { circle(l, y, 40); g.stroke(); txt('MOVE', l, y, 14); } if (!stickR.on) { circle(r, y, 40); g.stroke(); txt('AIM', r, y, 14); } g.setLineDash([]); g.globalAlpha = 1;
+    }
     for (const s of [stickL, stickR]) if (s.on) {
       const dx = s.x - s.x0, dy = s.y - s.y0, l = max(1, hypot(dx, dy) / 46), r = s === stickR; g.strokeStyle = INK; g.lineWidth = 6; circle(s.x0, s.y0, 46); g.stroke(); g.strokeStyle = PAPER; g.lineWidth = 2.5; g.stroke();
       g.fillStyle = r ? RED : PAPER; circle(s.x0 + dx / l, s.y0 + dy / l, 20); g.fill(); g.strokeStyle = r ? PAPER : INK; g.stroke();
@@ -2195,28 +2204,27 @@ const GAME = (() => {
   }
 
   // ---------- input ----------
-  const stickL = { on: false }, stickR = { on: false }, mouse = { x: 0, y: 0, used: false, down: false }, keys = {}; let tap = null;
+  const stickL = { on: false }, stickR = { on: false }, mouse = { x: 0, y: 0, used: false, down: false }, keys = {}; let tap = null, lock = null; // lock: the mob the gun has settled on
   function readInput() {
     let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), my = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
     if (stickL.on) { mx = (stickL.x - stickL.x0) / 22; my = (stickL.y - stickL.y0) / 22; if (hypot(mx, my) < .25) mx = my = 0; } // full speed after a small push
-    I.mx = mx; I.my = my; I.fire = I.aim = I.auto = false;
+    I.mx = mx; I.my = my; I.fire = I.aim = false; lock = null;
     if (stickR.on) {
-      const dx = stickR.x - stickR.x0, dy = stickR.y - stickR.y0; if (hypot(dx, dy) > 12) { stickR.moved = true; I.a = assist(atan2(dy, dx)); }
+      const dx = stickR.x - stickR.x0, dy = stickR.y - stickR.y0; if (hypot(dx, dy) > 9) { stickR.moved = true; I.a = assist(atan2(dy, dx)); }
       I.aim = I.fire = stickR.moved || performance.now() - stickR.t > 180;
     } else if (mouse.used) { I.a = atan2((mouse.y - H / 2) / Z + cam.y - p.y + 4, (mouse.x - W / 2) / Z + cam.x - p.x); I.aim = true; I.fire = mouse.down; }
-    else { const m = target(); if (m) { const l = hypot(m.x - p.x, m.y - p.y) / 480 * .7; I.a = atan2(m.y - 6 + m.vy * l - p.y + 4, m.x + m.vx * l - p.x); I.aim = I.fire = I.auto = true; } }
   }
-  function target() { // the nearest mob with nothing in the way, else the nearest
-    let best = null, bd = 1e9;
+  // Thumbs are blunt. Aim within about 12 degrees of a mob in plain sight and the gun settles on it, a little ahead if it runs.
+  function assist(a) {
+    let best = 1e9, r = a; lock = null; const v = D.guns[p.guns[p.gi]].speed || 480;
     for (const m of G.mobs) {
-      if (!canHit(m)) continue; const dx = m.x - p.x, dy = m.y - p.y, l = hypot(dx, dy); if (l > 400 && !m.boss) continue; let d = l;
-      if (!on('wallhack')) for (let i = 1; i < 6; i++) if (wallAt(p.x + dx * i / 6, p.y + dy * i / 6)) { d += 300; break; }
-      if (d < bd) { bd = d; best = m; }
+      if (!canHit(m) || m.fast || m.hide) continue; const dx = m.x - p.x, dy = m.y - 2 - p.y, l = hypot(dx, dy), t = min(.5, l / v) * .8; if (l > 460) continue;
+      const to = atan2(dy + m.vy * t, dx + m.vx * t), d = min(abs(turn(a, to)), abs(turn(a, atan2(dy, dx)))); if (d > max(.21, atan2(m.r + 12, l))) continue;
+      let wall = false; if (!on('wallhack')) for (let i = 1; i < 6 && !wall; i++) wall = wallAt(p.x + dx * i / 6, p.y + dy * i / 6);
+      const q = d + l / 1800 + (wall ? 1 : 0); if (q < best) { best = q; r = to; lock = m; }
     }
-    return best;
+    return r;
   }
-  // thumbs are blunt: bend up to 6 degrees towards a mob that is nearly on the line
-  function assist(a) { let best = .1, r = a; for (const m of G.mobs) { if (!canHit(m) || m.fast) continue; const d = turn(a, atan2(m.y - p.y, m.x - p.x)); if (abs(d) < best) { best = abs(d); r = a + d * .7; } } return r; }
   function press(id, i) { if (id === 'pause') { GAME.pause(); UI.pause(); } else if (id === 'hack') I.hack = i; else I[id] = true; }
   const at = (e, r = cv.getBoundingClientRect()) => document.documentElement.classList.contains('turn') ? [e.clientY - r.top, r.right - e.clientX] : [e.clientX - r.left, e.clientY - r.top];
   function down(e) {
@@ -2224,7 +2232,7 @@ const GAME = (() => {
     if (G.intro) { if (G.intro.t > .5) G.intro.t = max(G.intro.t, 2.35); return; }
     for (const b of btns) if (hypot(x - b.x, y - b.y) < b.r) { if (b.id === 'nuke') tap = { id: e.pointerId, x, y, t: performance.now() }; else press(b.id, b.i); return; }
     if (e.pointerType === 'mouse') { mouse.used = true; mouse.x = x; mouse.y = y; if (e.button === 2) I.roll = true; else mouse.down = true; return; }
-    mouse.used = false; const s = stickL.on ? stickR : stickL; if (s.on) return; // first thumb moves, wherever it lands. The second one aims.
+    mouse.used = false; const s = x < W / 2 ? stickL : stickR; if (s.on) return; // left half moves, right half aims and shoots
     s.on = true; s.id = e.pointerId; s.x = s.x0 = x; s.y = s.y0 = y; s.t = performance.now(); s.moved = false;
   }
   function move(e) {
@@ -2630,15 +2638,15 @@ const UI = (() => {
 
   /* ---------- starting a run ---------- */
   function start() {
-    if (s.tips !== 2) return tips();
+    if (s.tips !== 3) return tips();
     hide(); tear(); game('start', { stage: s.stage });
   }
   function tips() {
     const phone = d => `<svg width="104" height="60" viewBox="0 0 104 60" aria-hidden="true" fill="none" stroke="#0b0909" stroke-width="4"><path fill="#f3efe6" d="M4 3L101 2L102 57L3 58Z"/>${d}</svg>`;
-    const el = over('tips', `<div class="tip torn">${phone('<circle cx="26" cy="36" r="10" fill="#c80614"/><path d="M26 12v8M6 36h6M40 36h8" stroke-width="3"/>')}ONE THUMB MOVES. HE SHOOTS BY HIMSELF</div>
-      <div class="tip torn" style="animation-delay:.1s">${phone('<circle cx="26" cy="36" r="10"/><circle cx="78" cy="34" r="10" fill="#c80614"/><circle cx="78" cy="34" r="18" stroke-width="2" stroke-dasharray="5 5"/>')}TAP TO ROLL. A SECOND THUMB AIMS</div>
+    const el = over('tips', `<div class="tip torn">${phone('<circle cx="26" cy="36" r="10" fill="#c80614"/><path d="M26 12v8M6 36h6M40 36h8" stroke-width="3"/>')}LEFT THUMB MOVES. TAP TO ROLL</div>
+      <div class="tip torn" style="animation-delay:.1s">${phone('<circle cx="26" cy="36" r="10"/><circle cx="78" cy="34" r="10" fill="#c80614"/><circle cx="78" cy="34" r="18" stroke-width="2" stroke-dasharray="5 5"/>')}RIGHT THUMB AIMS AND SHOOTS</div>
       <div class="tip torn" style="animation-delay:.2s">${pic('hack_aimbot', 60)}PRESS A HACK TO CHEAT</div><button class="btn">GOT IT</button>`, 'how to play');
-    el.querySelector('.btn').onclick = () => { feel('medium', 'tap'); s.tips = 2; SAVE.persist(); close(el, false); start(); };
+    el.querySelector('.btn').onclick = () => { feel('medium', 'tap'); s.tips = 3; SAVE.persist(); close(el, false); start(); };
   }
 
   /* ---------- buttons ---------- */
