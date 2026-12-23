@@ -232,6 +232,9 @@ i { font-style: normal; flex: none }
 .run8 b { width: 28px } .run8 b.done { background: #a8ff1c; color: var(--ink) } .results .cut { font-size: 40px } .tally .line small { font-size: 14px; margin: 0 auto 0 10px }
 .cash { background: #a8ff1c; color: var(--ink); padding: 0 6px; font-size: .95em } .tally .line .cash { font-size: 16px; margin: 0 auto 0 8px } .tally .line { font-size: 19px } .tally .line b { font-size: 24px } .tally .line.sum { font-size: 26px; border-bottom: 0 } .tally .line.sum b { font-size: 36px } .tally .line.sum i { margin: 0 auto 0 8px }
 .sq.end b { font-size: 17px; letter-spacing: 0; overflow-wrap: normal }
+.ev { background: #ffd21a; color: var(--ink); font-size: 13px; line-height: 16px; padding: 0 5px; animation: boil .9s steps(1) infinite } .go p .ev { font-size: 15px; line-height: 19px } .go p + p { font-size: 14px; line-height: 17px }
+.cell small.ok { background: #a8ff1c; color: var(--ink); padding: 0 5px } .rung em { font-style: normal; display: block; font-size: 14px; opacity: .55 } .rung.open em { opacity: 1; color: #a8ff1c } .rung:not(.open) .two { opacity: .55 } .rule { color: var(--paper); text-align: center; font-size: 16px; margin: 2px 0 10px }
+.fresh { font-size: 15px; margin: 8px 0 2px } button.you { color: var(--ink) } .tabs button { font-size: 18px }
 </style>
 </head>
 <body>
@@ -246,43 +249,44 @@ const DATA = {
   // dur = seconds, heat = ban-meter cost (0-100). passive hacks work by being equipped.
   hacks: {
     aimbot:    { name: 'AIMBOT',      rarity: 0, dur: 8,  heat: 25, desc: 'Every shot locks on and curves.' },
-    wallhack:  { name: 'WALLHACK',    rarity: 0, dur: 10, heat: 20, desc: 'See and shoot through walls.' },
-    speedhack: { name: 'SPEEDHACK',   rarity: 0, dur: 7,  heat: 15, desc: 'Move and roll way too fast.' },
-    rapidfire: { name: 'RAPID FIRE',  rarity: 0, dur: 6,  heat: 20, desc: 'Fire rate x2.5.' },
-    infammo:   { name: 'INF AMMO',    rarity: 0, dur: 10, heat: 15, desc: 'Guns stop using ammo.' },
-    magnet:    { name: 'LOOT MAGNET', rarity: 0, dur: 12, heat: 10, desc: 'All drops fly to you.' },
-    spinbot:   { name: 'SPINBOT',     rarity: 1, dur: 6,  heat: 30, desc: 'Spin and shoot everywhere at once.' },
-    noclip:    { name: 'NOCLIP',      rarity: 1, dur: 6,  heat: 30, desc: 'Walk through walls, mobs and bullets.' },
-    lagswitch: { name: 'LAG SWITCH',  rarity: 1, dur: 4,  heat: 35, desc: 'Everyone freezes except you.' },
-    money:     { name: 'MONEY BAG',   rarity: 1, dur: 10, heat: 15, desc: 'Mobs burst into money bags. Cash x5.' },
-    dupe:      { name: 'DUPE GLITCH', rarity: 1, dur: 10, heat: 20, desc: 'Every pickup counts twice.' },
-    bighead:   { name: 'BIG HEAD',    rarity: 1, dur: 10, heat: 15, desc: 'Huge heads. Every hit is a crit.' },
-    aimclone:  { name: 'MULTI-ACC',   rarity: 1, dur: 8,  heat: 25, desc: 'Two alt accounts fight next to you.' },
-    evasion:   { name: 'BAN EVASION', rarity: 2, passive: true,     desc: 'Die once per run, log back in.' },
-    kickall:   { name: 'KICK ALL',    rarity: 2, dur: 0,  heat: 70, desc: 'Kicks every mob. Bosses lose 20%.' },
-    godmode:   { name: 'GODMODE',     rarity: 2, dur: 8,  heat: 60, desc: 'Untouchable. Mobs die on contact.' },
+    wallhack:  { name: 'WALLHACK', lvl: 2, price: 250,    rarity: 0, dur: 10, heat: 20, desc: 'See and shoot through walls.' },
+    speedhack: { name: 'SPEEDHACK', lvl: 8, price: 700,   rarity: 0, dur: 7,  heat: 15, desc: 'Move and roll way too fast.' },
+    rapidfire: { name: 'RAPID FIRE', lvl: 4, price: 450,  rarity: 0, dur: 6,  heat: 20, desc: 'Fire rate x2.5.' },
+    infammo:   { name: 'INF AMMO', lvl: 6, price: 600,    rarity: 0, dur: 10, heat: 15, desc: 'Guns stop using ammo.' },
+    magnet:    { name: 'LOOT MAGNET', lvl: 10, price: 900, rarity: 0, dur: 12, heat: 10, desc: 'All drops fly to you.' },
+    spinbot:   { name: 'SPINBOT', lvl: 14, price: 1500,     rarity: 1, dur: 6,  heat: 30, desc: 'Spin and shoot everywhere at once.' },
+    noclip:    { name: 'NOCLIP', lvl: 16, price: 1800,      rarity: 1, dur: 6,  heat: 30, desc: 'Walk through walls, mobs and bullets.' },
+    lagswitch: { name: 'LAG SWITCH', lvl: 24, price: 2800,  rarity: 1, dur: 4,  heat: 35, desc: 'Everyone freezes except you.' },
+    money:     { name: 'MONEY BAG', lvl: 12, price: 1200,   rarity: 1, dur: 10, heat: 15, desc: 'Mobs burst into money bags. Cash x5.' },
+    dupe:      { name: 'DUPE GLITCH', lvl: 20, price: 2200, rarity: 1, dur: 10, heat: 20, desc: 'Every pickup counts twice.' },
+    bighead:   { name: 'BIG HEAD', lvl: 18, price: 2000,    rarity: 1, dur: 10, heat: 15, desc: 'Huge heads. Every hit is a crit.' },
+    aimclone:  { name: 'MULTI-ACC', lvl: 22, price: 2500,   rarity: 1, dur: 8,  heat: 25, desc: 'Two alt accounts fight next to you.' },
+    evasion:   { name: 'BAN EVASION', lvl: 26, price: 4000, rarity: 2, passive: true,     desc: 'Die once per run, log back in.' },
+    kickall:   { name: 'KICK ALL', lvl: 28, price: 4500,    rarity: 2, dur: 0,  heat: 70, desc: 'Kicks every mob. Bosses lose 20%.' },
+    godmode:   { name: 'GODMODE', lvl: 30, price: 6000,     rarity: 2, dur: 8,  heat: 60, desc: 'Untouchable. Mobs die on contact.' },
   },
-  hackMaxLevel: 5, hackLevelDur: .15,        // each duplicate: +15% duration
+  hackMaxLevel: 5, hackLevelDur: .15, hackCopies: [2, 4, 7, 12], // copies from chests for level 2, 3, 4, 5. Each level: +15% duration
+  // `lvl` = player level that puts it in the shop, `price` = coins to unlock it. Only unlocked things drop in a round.
   heat: { perKill: -3, perSecond: -1.2, banTime: 12, banMobs: 4 }, // at 100: BAN WAVE, hacks locked, mods spawn
 
   // kind: bullet | grenade (arc, blast) | rocket (straight, blast) | beam (pierce) | shock (ring) | spray (short range)
   guns: {
     fingers:  { name: 'FINGER GUNS',      rarity: 0, kind: 'bullet',  dmg: 10, rate: 4,   spread: .04, pellets: 1, speed: 430, ammo: Infinity, price: 0, desc: "Free. Never jams." },
-    glock:    { name: 'BLICKY',        rarity: 0, kind: 'bullet',  dmg: 13, rate: 5.5, spread: .06, pellets: 1, speed: 470, ammo: 120, price: 300, desc: "Everybody's first one." },
-    draco:    { name: 'MINI DRACO',       rarity: 0, kind: 'bullet',  dmg: 12, rate: 10,  spread: .16, pellets: 1, speed: 500, ammo: 200, price: 800, desc: "Small stick, big noise." },
-    doubleb:  { name: 'SAWED-OFF',    rarity: 0, kind: 'bullet',  dmg: 11, rate: 1.6, spread: .32, pellets: 8, speed: 440, ammo: 40,  price: 700, knock: 220, desc: "Clears the whole VIP section." },
-    uzi:      { name: 'TWIN MACS',        rarity: 0, kind: 'bullet',  dmg: 7,  rate: 17,  spread: .24, pellets: 1, speed: 480, ammo: 300, price: 900, desc: "One for each hand." },
-    crossbow: { name: 'ICED OUT DEAGLE',   rarity: 0, kind: 'beam',    dmg: 55, rate: 1.3, spread: 0,   pellets: 1, speed: 700, ammo: 40,  price: 1000, desc: "VVS slugs. Goes through everybody." },
-    switch:   { name: 'BLICKY W/ A SWITCH', rarity: 1, kind: 'bullet', dmg: 9, rate: 21, spread: .3, pellets: 1, speed: 470, ammo: 260, price: 1900, desc: "Good luck holding it still." },
-    choppa:   { name: 'CHOPPA',           rarity: 1, kind: 'bullet',  dmg: 22, rate: 8,   spread: .09, pellets: 1, speed: 540, ammo: 180, price: 2400, knock: 60, desc: "Full size. Wood grip. Sings." },
-    grenade:  { name: 'GRENADE LAUNCHER', rarity: 1, kind: 'grenade', dmg: 60, rate: 1.4, spread: .05, pellets: 1, speed: 300, ammo: 30,  price: 1800, blast: 60, desc: "For when the opener runs over." },
-    drum:     { name: 'STREET SWEEPER',      rarity: 1, kind: 'bullet',  dmg: 9,  rate: 4,   spread: .3,  pellets: 6, speed: 440, ammo: 70,  price: 2000, knock: 120, desc: "Drum on it. Sweeps the block." },
-    flamer:   { name: 'FIRE SPITTER',     rarity: 1, kind: 'spray',   dmg: 6,  rate: 22,  spread: .28, pellets: 1, speed: 260, ammo: 400, price: 2200, desc: "A gold mic that really spits fire." },
-    tshirt:   { name: 'MERCH CANNON',     rarity: 1, kind: 'grenade', dmg: 38, rate: 2.6, spread: .12, pellets: 1, speed: 340, ammo: 45,  price: 1600, blast: 40, knock: 260, desc: "Tour tees at 200 mph." },
-    moneygun: { name: 'RACK SPREADER',        rarity: 1, kind: 'bullet',  dmg: 24, rate: 9,   spread: .1,  pellets: 1, speed: 460, ammo: Infinity, coinPerShot: 1, price: 2500, desc: "Shoots your cash. $1 a bullet." },
-    minigun:  { name: 'DIAMOND CHOPPA',          rarity: 2, kind: 'bullet',  dmg: 11, rate: 24,  spread: .18, pellets: 1, speed: 520, ammo: 500, price: 4500, slow: .7, desc: "Costs more than the video shoot." },
-    rocket:   { name: 'TRUCK LAUNCHER',  rarity: 2, kind: 'rocket',  dmg: 130, rate: .9, spread: 0,   pellets: 1, speed: 360, ammo: 18,  price: 5000, blast: 85, desc: "Yes, it launches trucks." },
-    bass808:  { name: '808 CANNON',       rarity: 2, kind: 'shock',   dmg: 70, rate: 1.1, spread: 0,   pellets: 1, speed: 260, ammo: 30,  price: 6000, desc: "Bass so loud it is a weapon." },
+    glock:    { name: 'BLICKY', lvl: 1, price: 200,        rarity: 0, kind: 'bullet',  dmg: 13, rate: 5.5, spread: .06, pellets: 1, speed: 470, ammo: 120, desc: "Everybody's first one." },
+    draco:    { name: 'MINI DRACO', lvl: 5, price: 700,       rarity: 0, kind: 'bullet',  dmg: 12, rate: 10,  spread: .16, pellets: 1, speed: 500, ammo: 200, desc: "Small stick, big noise." },
+    doubleb:  { name: 'SAWED-OFF', lvl: 3, price: 450,    rarity: 0, kind: 'bullet',  dmg: 11, rate: 1.6, spread: .32, pellets: 8, speed: 440, ammo: 40,  knock: 220, desc: "Clears the whole VIP section." },
+    uzi:      { name: 'TWIN MACS', lvl: 7, price: 900,        rarity: 0, kind: 'bullet',  dmg: 7,  rate: 17,  spread: .24, pellets: 1, speed: 480, ammo: 300, desc: "One for each hand." },
+    crossbow: { name: 'ICED OUT DEAGLE', lvl: 9, price: 1100,   rarity: 0, kind: 'beam',    dmg: 55, rate: 1.3, spread: 0,   pellets: 1, speed: 700, ammo: 40,  desc: "VVS slugs. Goes through everybody." },
+    switch:   { name: 'BLICKY W/ A SWITCH', lvl: 15, price: 2100, rarity: 1, kind: 'bullet', dmg: 9, rate: 21, spread: .3, pellets: 1, speed: 470, ammo: 260, desc: "Good luck holding it still." },
+    choppa:   { name: 'CHOPPA', lvl: 21, price: 3000,           rarity: 1, kind: 'bullet',  dmg: 22, rate: 8,   spread: .09, pellets: 1, speed: 540, ammo: 180, knock: 60, desc: "Full size. Wood grip. Sings." },
+    grenade:  { name: 'GRENADE LAUNCHER', lvl: 13, price: 1800, rarity: 1, kind: 'grenade', dmg: 60, rate: 1.4, spread: .05, pellets: 1, speed: 300, ammo: 30,  blast: 60, desc: "For when the opener runs over." },
+    drum:     { name: 'STREET SWEEPER', lvl: 17, price: 2400,      rarity: 1, kind: 'bullet',  dmg: 9,  rate: 4,   spread: .3,  pellets: 6, speed: 440, ammo: 70,  knock: 120, desc: "Drum on it. Sweeps the block." },
+    flamer:   { name: 'FIRE SPITTER', lvl: 19, price: 2700,     rarity: 1, kind: 'spray',   dmg: 6,  rate: 22,  spread: .28, pellets: 1, speed: 260, ammo: 400, desc: "A gold mic that really spits fire." },
+    tshirt:   { name: 'MERCH CANNON', lvl: 11, price: 1500,     rarity: 1, kind: 'grenade', dmg: 38, rate: 2.6, spread: .12, pellets: 1, speed: 340, ammo: 45,  blast: 40, knock: 260, desc: "Tour tees at 200 mph." },
+    moneygun: { name: 'RACK SPREADER', lvl: 23, price: 3200,        rarity: 1, kind: 'bullet',  dmg: 24, rate: 9,   spread: .1,  pellets: 1, speed: 460, ammo: Infinity, coinPerShot: 1, desc: "Shoots your cash. $1 a bullet." },
+    minigun:  { name: 'DIAMOND CHOPPA', lvl: 25, price: 4500,          rarity: 2, kind: 'bullet',  dmg: 11, rate: 24,  spread: .18, pellets: 1, speed: 520, ammo: 500, slow: .7, desc: "Costs more than the video shoot." },
+    rocket:   { name: 'TRUCK LAUNCHER', lvl: 27, price: 5200,  rarity: 2, kind: 'rocket',  dmg: 130, rate: .9, spread: 0,   pellets: 1, speed: 360, ammo: 18,  blast: 85, desc: "Yes, it launches trucks." },
+    bass808:  { name: '808 CANNON', lvl: 29, price: 6000,       rarity: 2, kind: 'shock',   dmg: 70, rate: 1.1, spread: 0,   pellets: 1, speed: 260, ammo: 30,  desc: "Bass so loud it is a weapon." },
   },
   // Killstreak without taking a hit. Carries over between rooms, resets on damage. One nuke held at a time.
   nuke: { name: 'NUKE', streak: 25, countdown: 5, bossDamage: .4, cash: 150, desc: '25 kills without getting hit.' },
@@ -308,16 +312,16 @@ const DATA = {
   maxGuns: 2,                                // carried besides FINGER GUNS
 
   upgrades: {
-    hp:      { name: 'HEALTH',    max: 8,  base: 120, step: 1,   desc: '+1 heart' },
-    dmg:     { name: 'DAMAGE',    max: 20, base: 80,  step: .10, desc: '+10% damage' },
-    rate:    { name: 'FIRE RATE', max: 15, base: 90,  step: .06, desc: '+6% fire rate' },
+    hp:      { name: 'HEALTH',    max: 8,  base: 160, step: 1,   desc: '+1 heart' },
+    dmg:     { name: 'DAMAGE',    max: 20, base: 110, step: .10, desc: '+10% damage' },
+    rate:    { name: 'FIRE RATE', max: 15, base: 120, step: .06, desc: '+6% fire rate' },
     speed:   { name: 'SPEED',     max: 10, base: 70,  step: .04, desc: '+4% speed' },
     ammo:    { name: 'AMMO',      max: 10, base: 70,  step: .10, desc: '+10% ammo' },
-    battery: { name: 'BATTERY',   max: 15, base: 90,  step: .08, desc: 'Hacks last 8% longer' },
-    luck:    { name: 'LUCK',      max: 10, base: 150, step: 1,   desc: 'Better chests' },
-    slots:   { name: 'HACK SLOT', max: 2,  base: 800, step: 1,   growth: 4, desc: '+1 equipped hack' },
+    battery: { name: 'BATTERY',   max: 15, base: 110, step: .08, desc: 'Hacks last 8% longer' },
+    luck:    { name: 'LUCK',      max: 10, base: 180, step: 1,   desc: 'Better chests' },
+    slots:   { name: 'HACK SLOT', max: 2,  base: 800, step: 1,   growth: 4, at: [10, 22], desc: '+1 equipped hack' },
   },
-  upgradeGrowth: 1.35, baseSlots: 2,
+  upgradeGrowth: 1.26, baseSlots: 2, topLevel: 34, // upgrades open up step by step and are all open at this level
 
   // ai: chase | shoot | turret | thief | slam | dash
   mobs: {
@@ -378,7 +382,7 @@ const DATA = {
       rounds: ["ATL", "FIVE FIVE FIVE", "LIFESTYLE", "SNOT OR NOT", "TWO MAN MOB", "NOTTY WORLD", "5TH AMNDT", "MOSH CALL", "I5U5WE5", "OPIUM GANG"] },
     { id: 'ken',    boss: 'KEN CARSON',     place: 'THE MOSH PIT',    hard: 4, hp: 10500, cheat: 'swarm',   mobs: ['stan', 'mod', 'paparazzi', 'plant'], attacks: ['xburst', 'teleport', 'moshpit', 'spiral'], line: 'MORE CHAOS',
       rounds: ["YALE", "SS", "TEEN X", "ROCK N ROLL", "PROJECT X", "OVERSEAS", "JENNIFER'S BODY", "X", "FIGHTING MY DEMONS", "A GREAT CHAOS"] },
-    { id: 'carti',  boss: 'CARTI',          place: 'THE CASTLE',      hard: 5, hp: 24000, cheat: 'laser',   mobs: ['stan', 'mod', 'leaker', 'plant'], attacks: ['bats', 'lunge', 'scream', 'clones', 'hisgodmode'], phases: 3, line: 'HE CHEATS TOO',
+    { id: 'carti',  boss: 'CARTI',          place: 'THE CASTLE',      hard: 5, hp: 18000, cheat: 'laser',   mobs: ['stan', 'mod', 'leaker', 'plant'], attacks: ['bats', 'lunge', 'scream', 'clones', 'hisgodmode'], phases: 3, line: 'HE CHEATS TOO',
       rounds: ["MAGNOLIA", "SKY", "DIE LIT", "ROCKSTAR MADE", "STOP BREATHING", "NEW TANK", "VAMP ANTHEM", "EVIL J0RDAN", "WHOLE LOTTA RED", "I AM MUSIC"] },
   ],
 
@@ -394,16 +398,25 @@ const DATA = {
   prices: { gun: [180, 380, 800], hack: [150, 350, 900], ammo: 60, heal: 40, gamble: 100 },
   // Finished by playing the next rooms of the same run. reward: gun | hack | key | heart, r = minimum rarity
   quests: {
-    nohit:     { text: 'Clear a room without getting hit', goal: 1,  reward: { hack: 1 } },
-    speedrun:  { text: 'Clear a room in 25 seconds',       goal: 1,  reward: { gun: 1 } },
+    nohit:     { text: 'Clear a room without getting hit', goal: 1,  reward: { hack: 0 } },
+    speedrun:  { text: 'Clear a room in 25 seconds',       goal: 1,  reward: { gun: 0 } },
     clean:     { text: 'Clear a room without cheating',    goal: 1,  reward: { keys: 2 } },
-    usb:       { text: 'Bring me 3 leaked USB sticks',     goal: 3,  reward: { hack: 1 } },
-    gunkills:  { text: 'Get 15 kills with a real gun',     goal: 15, reward: { gun: 1 } },
+    usb:       { text: 'Bring me 3 leaked USB sticks',     goal: 3,  reward: { hack: 0 } },
+    gunkills:  { text: 'Get 15 kills with a real gun',     goal: 15, reward: { gun: 0 } },
     multikill: { text: 'Kill 4 mobs in 3 seconds',         goal: 1,  reward: { cash: 200 } },
   },
 
-  chest: { homeKeys: 3, coins: [25, 60], gunChance: .3 }, // else a hack
-  xp: { first: 320, base: 1900, step: 170, scale: .25, coins: 40, keyEvery: 2 }, // level up pays coins, and a key every 2nd level
+  chest: { homeKeys: 3, coins: [25, 60], home: 4, gunChance: .4 }, // else a hack copy. home: that chest pays this many times the coins
+  // Good gear makes mobs tougher: `up` of a mob level for every level your gear is above the square, and `pay` more coins for each of those.
+  gear: { par: .75, top: 38, up: .35, max: 5, pay: .08 },
+  // One of these can appear on a square after a run. It stays for `stay` runs.
+  events: { chance: .3, stay: 4, list: {
+    xp2:   { name: 'DOUBLE XP',    lvl: 3,  weight: 5, desc: 'TWICE THE XP' },
+    pay2:  { name: 'PAYDAY',       lvl: 6,  weight: 4, desc: 'TWICE THE COINS' },
+    crowd: { name: 'SOLD OUT',     lvl: 12, weight: 3, desc: 'WAY MORE MOBS, COINS X3' },
+    album: { name: 'LEAKED ALBUM', lvl: 18, weight: 1, desc: '5 COPIES OF YOUR BEST HACKS' },
+  } },
+  xp: { first: 390, base: 2200, step: 265, scale: .25, coins: 40, keyEvery: 2 }, // level up pays coins, and a key every 2nd level
 };
 if (typeof module !== 'undefined') module.exports = DATA;
 </script>
@@ -411,7 +424,7 @@ if (typeof module !== 'undefined') module.exports = DATA;
 const SAVE = (() => {
   const D = typeof DATA !== 'undefined' ? DATA : require('./data.js');
   const KEY = 'larps.save';
-  const fresh = () => ({ v: 1, coins: 0, keys: 1, xp: 0, level: 1, up: {}, hacks: { aimbot: 1 }, loadout: ['aimbot'], guns: ['fingers'], gun: 'fingers', stage: 0, beaten: 0, round: 0, best: {}, runs: 0, kills: 0, sound: true, music: true });
+  const fresh = () => ({ v: 1, coins: 0, keys: 1, xp: 0, level: 1, up: {}, hacks: { aimbot: 1 }, loadout: ['aimbot'], guns: ['fingers'], gun: 'fingers', stage: 0, beaten: 0, round: 0, best: {}, runs: 0, kills: 0, copies: {}, event: null, sound: true, music: true });
   // iOS injects window.__SAVE__ from UserDefaults; the browser uses localStorage.
   const read = () => { try { return JSON.parse((typeof window !== 'undefined' && window.__SAVE__) || localStorage.getItem(KEY)) } catch { return null } };
   const s = { ...fresh(), ...read() };
@@ -421,57 +434,86 @@ const SAVE = (() => {
     try { window.webkit.messageHandlers.save.postMessage(j) } catch {}
     try { window.ReactNativeWebView.postMessage('save:' + j) } catch {} // Expo Go
   };
-  const lvl = id => s.up[id] || 0;
+  // Everything opens up with the player level. Things from an old save that are above it wait until you get there.
+  const open = (kind, id) => (D[kind][id].lvl || 0) <= s.level, own = (kind, id) => kind === 'guns' ? s.guns.includes(id) : !!s.hacks[id];
+  const stepLvl = (id, n) => D.upgrades[id].at ? D.upgrades[id].at[n - 1] : Math.ceil((n - 1) * D.topLevel / D.upgrades[id].max); // player level for step n of an upgrade
+  const lvl = id => { let n = s.up[id] || 0; while (n && stepLvl(id, n) > s.level) n--; return n; };
+  const usable = kind => Object.keys(D[kind]).filter(id => id !== 'fingers' && open(kind, id) && own(kind, id));
+  // gear points: every upgrade step, gun and hack counts. best(l) = all a level l player could own.
+  const itemPts = x => 2 + 2 * x.rarity, best = l => Object.keys(D.upgrades).reduce((n, id) => { let k = 0; while (k < D.upgrades[id].max && stepLvl(id, k + 1) <= l) k++; return n + k; }, 0) + ['guns', 'hacks'].reduce((n, k) => n + Object.values(D[k]).reduce((m, x) => m + (x.lvl && x.lvl <= l ? itemPts(x) : 0), 0), 0);
   const api = {
-    s, persist,
+    s, persist, isUnlocked: open, usable, upgradeLvl: id => stepLvl(id, (s.up[id] || 0) + 1),
+    has: (kind, id) => own(kind, id) && open(kind, id),
+    fix() { s.loadout = s.loadout.filter(id => api.has('hacks', id)); if (!s.loadout.length) s.loadout.push('aimbot'); },
+    gear() { const n = Object.keys(D.upgrades).reduce((a, id) => a + lvl(id), 0) + usable('guns').reduce((a, id) => a + itemPts(D.guns[id]), 0) + usable('hacks').reduce((a, id) => a + (D.hacks[id].lvl ? itemPts(D.hacks[id]) : 0) + s.hacks[id] - 1, 0); let l = 1; while (l < D.gear.top && best(l + 1) * D.gear.par <= n) l++; return l; },
+    // how many levels your gear adds to the mobs of a square
+    tougher: (stage, r) => Math.min(D.gear.max, Math.max(0, api.gear() - D.mobLevel(stage, r)) * D.gear.up),
     reset() { for (const k in s) delete s[k]; Object.assign(s, fresh()); persist(); },
-    upgradeCost(id) { const u = D.upgrades[id]; return lvl(id) >= u.max ? null : Math.round(u.base * (u.growth || D.upgradeGrowth) ** lvl(id)); },
-    buyUpgrade(id) { const c = api.upgradeCost(id); if (c === null || s.coins < c) return false; s.coins -= c; s.up[id] = lvl(id) + 1; persist(); return true; },
+    upgradeCost(id) { const u = D.upgrades[id]; return (s.up[id] || 0) >= u.max ? null : Math.round(u.base * (u.growth || D.upgradeGrowth) ** (s.up[id] || 0)); },
+    buyUpgrade(id) { const c = api.upgradeCost(id); if (c === null || s.coins < c || api.upgradeLvl(id) > s.level) return false; s.coins -= c; s.up[id] = (s.up[id] || 0) + 1; persist(); return true; },
     stats() {
       const k = id => lvl(id) * D.upgrades[id].step;
       return { hp: D.hero.hp + k('hp'), dmg: 1 + k('dmg') + D.levelDmg * (s.level - 1), rate: 1 + k('rate'), speed: 1 + k('speed'), ammo: 1 + k('ammo'), battery: 1 + k('battery'), luck: k('luck'), slots: D.baseSlots + k('slots') };
     },
     hackDur: id => (D.hacks[id].dur || 0) * api.stats().battery * (1 + D.hackLevelDur * ((s.hacks[id] || 1) - 1)),
     rollRarity(min = 0, rng = Math.random) {
-      const l = api.stats().luck, w = [Math.max(20, D.rarity[0].weight - 3 * l), D.rarity[1].weight + 2 * l, D.rarity[2].weight + l].map((x, i) => i < min ? 0 : x);
+      const l = api.stats().luck + (s.level - 1) / 4, w = [Math.max(20, D.rarity[0].weight - 3 * l), D.rarity[1].weight + 2 * l, D.rarity[2].weight + l].map((x, i) => i < min ? 0 : x);
       let r = rng() * (w[0] + w[1] + w[2]);
       return r < w[0] ? 0 : r < w[0] + w[1] ? 1 : 2;
     },
-    // Pick an item of `kind` ('hacks' | 'guns') at a rolled rarity.
+    // Pick something you unlocked, at a rolled rarity or the best below it. undefined when there is nothing.
     roll(kind, min = 0, rng = Math.random) {
-      const r = api.rollRarity(min, rng), pool = Object.keys(D[kind]).filter(id => id !== 'fingers' && D[kind][id].rarity === r);
+      const all = usable(kind); let r = api.rollRarity(min, rng), pool;
+      do pool = all.filter(id => D[kind][id].rarity === r); while (!pool.length && r--);
+      if (!pool.length) pool = all;
       return pool[Math.floor(rng() * pool.length)];
     },
-    // First copy unlocks the hack for good, later copies level it up.
+    // A copy of a hack. Enough copies level it up.
     grantHack(id) {
-      const had = s.hacks[id] || 0, full = had >= D.hackMaxLevel;
-      if (full) s.coins += 100; else s.hacks[id] = had + 1;
-      if (!had && s.loadout.length < api.stats().slots) s.loadout.push(id);
-      persist();
-      return { kind: 'hack', id, isNew: !had, level: s.hacks[id], refund: full ? 100 : 0 };
+      const at = s.hacks[id] || 0;
+      if (!at) { s.hacks[id] = 1; if (s.loadout.length < api.stats().slots) s.loadout.push(id); persist(); return { kind: 'hack', id, isNew: true, level: 1 }; }
+      if (at >= D.hackMaxLevel) { s.coins += 100; persist(); return { kind: 'hack', id, isNew: false, level: at, refund: 100 }; }
+      const need = D.hackCopies[at - 1], n = (s.copies[id] || 0) + 1, up = n >= need;
+      s.copies[id] = up ? 0 : n; if (up) s.hacks[id]++; persist();
+      return { kind: 'hack', id, isNew: false, level: s.hacks[id], up, copies: n, need };
     },
     toggleLoadout(id) {
       const i = s.loadout.indexOf(id);
-      if (i >= 0) s.loadout.splice(i, 1); else if (s.hacks[id] && s.loadout.length < api.stats().slots) s.loadout.push(id); else return false;
+      if (i >= 0) s.loadout.splice(i, 1); else if (api.has('hacks', id) && s.loadout.length < api.stats().slots) s.loadout.push(id); else return false;
       persist(); return true;
     },
-    grantGun(id) { const isNew = !s.guns.includes(id); if (isNew) s.guns.push(id); persist(); return { kind: 'gun', id, isNew }; },
-    buyGun(id) { const c = D.guns[id].price; if (s.guns.includes(id) || s.coins < c) return false; s.coins -= c; api.grantGun(id); return true; },
-    pickGun(id) { if (!s.guns.includes(id)) return false; s.gun = id; persist(); return true; },
+    // Coins unlock a gun (from then on chests can drop it) or a hack (yours to equip).
+    canBuy: (kind, id) => !own(kind, id) && open(kind, id) && s.coins >= D[kind][id].price,
+    unlock(kind, id) { if (!api.canBuy(kind, id)) return false; s.coins -= D[kind][id].price; if (kind === 'guns') { s.guns.push(id); persist(); } else api.grantHack(id); return true; },
+    // the thing to save up for: the cheapest one in the shop, or the next one a level brings
+    goal() {
+      const all = ['guns', 'hacks'].flatMap(kind => Object.keys(D[kind]).filter(id => D[kind][id].lvl && !own(kind, id)).map(id => ({ ...D[kind][id], kind, id })));
+      return all.filter(x => x.lvl <= s.level).sort((a, b) => a.price - b.price)[0] || all.sort((a, b) => a.lvl - b.lvl)[0];
+    },
     // What a chest holds. needs = list of hack ids that must drop (cheat rooms).
-    openChest({ needs, min = 0, cash = 0 } = {}, rng = Math.random) {
+    openChest({ needs, gun = false, min = 0, cash = 0 } = {}, rng = Math.random) {
       const [a, b] = D.chest.coins, coins = Math.round(a + rng() * (b - a)) * (1 + (s.level / 10 | 0));
       const got = cash ? { cash: Math.round(coins * cash) } : { coins }; if (!cash) s.coins += coins; // chests inside a round pay cash
-      if (needs) return { ...api.grantHack(needs[Math.floor(rng() * needs.length)]), ...got };
-      if (rng() < D.chest.gunChance) return { kind: 'gun', id: api.roll('guns', min, rng), ...got };
+      if (needs) { // the hack this room asks for: a copy of one you have, or one on loan for this round
+        const mine = needs.filter(id => api.has('hacks', id)), pick = (mine.length ? mine : needs), id = pick[Math.floor(rng() * pick.length)];
+        return mine.length ? { ...api.grantHack(id), ...got } : { kind: 'hack', id, loan: true, ...got };
+      }
+      const g = (gun || rng() < D.chest.gunChance) && api.roll('guns', min, rng); if (g) return { kind: 'gun', id: g, ...got };
       return { ...api.grantHack(api.roll('hacks', min, rng)), ...got };
     },
-    openHomeChest(rng) {
+    openHomeChest(rng = Math.random) { // hack copies and coins
       if (s.keys < D.chest.homeKeys) return null;
-      s.keys -= D.chest.homeKeys;
-      const r = api.openChest({}, rng), out = r.kind === 'gun' ? { ...api.grantGun(r.id), coins: r.coins } : r;
-      persist(); return out;
+      s.keys -= D.chest.homeKeys; const [a, b] = D.chest.coins, coins = Math.round((a + rng() * (b - a)) * D.chest.home * (1 + s.level / 10)); s.coins += coins;
+      return { ...api.grantHack(api.roll('hacks', 0, rng)), coins };
     },
+    // Rare events: one square at a time, for a few runs.
+    rollEvent(stage, r, rng = Math.random) {
+      const e = s.event; if (e && (e.stage === stage && e.round === r || --e.left < 1)) s.event = null;
+      const l = Object.entries(D.events.list).filter(([, v]) => v.lvl <= s.level); if (s.event || !l.length || rng() > D.events.chance) return persist();
+      let w = rng() * l.reduce((n, [, v]) => n + v.weight, 0), id = l[0][0]; for (const [k, v] of l) if ((w -= v.weight) < 0) { id = k; break; }
+      const st = Math.min(s.beaten, D.stages.length - 1); s.event = { id, stage: st, round: Math.floor(rng() * ((st < s.beaten ? 9 : Math.min(s.round, 9)) + 1)), left: D.events.stay }; persist();
+    },
+    eventAt: (stage, r) => s.event && s.event.stage === stage && s.event.round === r ? s.event.id : null,
     xpNeed: (level = s.level) => Math.min(D.xp.first * level, D.xp.base + D.xp.step * level),
     addXp(n) {
       let ups = 0; s.xp += n;
@@ -482,7 +524,7 @@ const SAVE = (() => {
     // The map: s.beaten bosses are down, s.round squares of the next one are clear. Square 10 is the boss.
     isOpen: (stage, r) => stage < s.beaten || stage === s.beaten && r <= s.round,
     isClear: (stage, r) => stage < s.beaten || stage === s.beaten && r < s.round,
-    roundPay: (stage, r) => Math.round((D.roundPay.base + D.roundPay.tier * (stage + r / 10)) * (r === 10 ? D.roundPay.boss : 1) * (api.isClear(stage, r) ? D.roundPay.again : 1)),
+    roundPay: (stage, r, ev = api.eventAt(stage, r)) => Math.round((D.roundPay.base + D.roundPay.tier * (stage + r / 10)) * (r === 10 ? D.roundPay.boss : 1) * (api.isClear(stage, r) ? D.roundPay.again : 1) * (1 + D.gear.pay * api.tougher(stage, r)) * ({ pay2: 2, crowd: 3 }[ev] || 1)),
     // End of a run: leftover cash turns into coins, and a lost run still pays for how far it got.
     cashOut(cash, tier, done) {
       const banked = Math.floor(cash / D.cashPerCoin), tried = Math.round((D.roundPay.base + D.roundPay.tier * tier) * D.tryPay * done);
@@ -494,7 +536,7 @@ const SAVE = (() => {
       s.coins += bonus; persist(); return { first, bonus };
     },
   };
-  return api;
+  api.fix(); return api;
 })();
 if (typeof module !== 'undefined') module.exports = SAVE;
 </script>
@@ -1065,7 +1107,7 @@ const GAME = (() => {
     const bag = on('money'), n = clamp(ceil(total / (bag ? 12 : 3)), 1, 14);
     for (let i = 0; i < n; i++) drop('coin', x, y, total / n, { base: base / n, bag });
   }
-  const tier = () => G.stage + G.round / 10, scale = k => k === 'hp' ? D.stageScale.hp ** min(3, tier()) * D.stageScale.late ** max(0, tier() - 3) : 1 + D.stageScale[k] * tier();
+  const tier = () => G.stage + G.round / 10 + G.tough / 4, scale = k => k === 'hp' ? D.stageScale.hp ** min(3, tier()) * D.stageScale.late ** max(0, tier() - 3) : 1 + D.stageScale[k] * tier();
   const under = () => max(0, G.rec - S.level); // levels the player is short for this square
   function earn(n) { G.purse += n; const c = floor(G.purse); G.purse -= c; G.cash += c; } // CASH lives and dies with the round. COINS (S.coins) are only paid out at the end.
   const fullAmmo = id => round(D.guns[id].ammo * G.st.ammo);
@@ -1086,7 +1128,7 @@ const GAME = (() => {
     G.hacks.push({ id, t: 0, dur: SAVE.hackDur(id), pop: .6 });
   }
   // r = a SAVE chest result. It waits in G.gifts so an overlay never opens in the middle of a step.
-  function grant(r) { if (r.isNew) G.unlocked.push({ kind: r.kind, id: r.id }); G.cash += r.cash || 0; G.gifts.push(r); }
+  function grant(r) { G.cash += r.cash || 0; G.gifts.push(r); }
   function openGift() {
     const r = G.gifts.shift(), run = G; paused = true;
     UI.chest(r, () => { if (G !== run) return; if (r.kind === 'gun') giveGun(r.id); else addHack(r.id); GAME.resume(); });
@@ -1129,8 +1171,8 @@ const GAME = (() => {
     const r = G.quest.reward; G.quest = null;
     if (r.cash) coins(r.cash * scale('coins'), p.x, p.y - 30);
     for (let i = 0; i < (r.keys || 0); i++) drop('key', p.x, p.y - 30);
-    if (r.gun !== undefined) grant({ kind: 'gun', id: SAVE.roll('guns', r.gun), coins: 0 });
-    if (r.hack !== undefined) grant({ ...SAVE.grantHack(SAVE.roll('hacks', r.hack)), coins: 0 });
+    if (r.gun !== undefined) grant(SAVE.openChest({ gun: true, min: 1, cash: scale('coins') }));
+    if (r.hack !== undefined) grant({ ...SAVE.grantHack(SAVE.roll('hacks', 1)), coins: 0 });
   }
 
   // ---------- hacks, the ban meter and the nuke ----------
@@ -1336,8 +1378,9 @@ const GAME = (() => {
     G.nuke = true; G.streak = 0; banner('NUKE READY', `${D.nuke.streak} KILLS. NOT ONE HIT.`, true); sfx('siren'); buzz('success'); G.flash = .12; shake(.6);
   }
   function xp(n) {
-    n = round(n * (1 + D.xp.scale * tier())); G.xp += n; const u = SAVE.addXp(n); if (!u) return;
-    G.ups += u; G.coins += u * D.xp.coins; p.hp = min(p.max, p.hp + 1); sfx('levelup'); buzz('success'); if (!G.banner?.red) banner('LEVEL ' + S.level, `+${u * D.xp.coins} COINS  +1 HEART`);
+    n = round(n * (1 + D.xp.scale * tier()) * (G.event === 'xp2' ? 2 : 1)); const was = S.level; G.xp += n; const u = SAVE.addXp(n); if (!u) return;
+    G.ups += u; G.coins += u * D.xp.coins; p.hp = min(p.max, p.hp + 1); sfx('levelup'); buzz('success'); const fresh = ['guns', 'hacks'].flatMap(k => Object.keys(D[k]).filter(id => D[k][id].lvl > was && D[k][id].lvl <= S.level).map(id => ({ kind: k.slice(0, -1), id, name: D[k][id].name }))); G.unlocked.push(...fresh);
+    if (!G.banner?.red) banner('LEVEL ' + S.level, fresh.length ? `IN THE SHOP: ${fresh[0].name}` : `+${u * D.xp.coins} COINS  +1 HEART`);
     scraps(p.x, p.y, 24, 260, .2); G.flash = max(G.flash, .08);
   }
 
@@ -1753,11 +1796,12 @@ const GAME = (() => {
     if (type === 'wave' || type === 'chest') {
       const flip = rnd() < .5; for (const [k, x, y] of pick(LAYOUTS)) R.obs.push(box(k, x * w, (flip ? 1 - y : y) * h));
       for (let i = 0; i < (tier() < .25 ? 3 : 4); i++) {
-        const n = 10 + floor(tier() * .7) + i + min(3, G.ri), kinds = s.mobs.slice(0, max(G.stage > 3 ? 3 : G.stage ? 2 : 1, 1 + floor(G.round / 3))), list = [], cap = { leaker: 1, mod: G.stage > 5 ? 2 : 1, plant: 2 };
+        const n = 10 + floor(tier() * .7) + i + min(3, G.ri) + (G.event === 'crowd' ? 6 : 0), kinds = s.mobs.slice(0, max(G.stage > 3 ? 3 : G.stage ? 2 : 1, 1 + floor(G.round / 3))), list = [], cap = { leaker: 1, mod: G.stage > 5 ? 2 : 1, plant: 2 };
         while (list.length < n) { const id = pick(kinds); if (list.filter(m => m === id).length < (cap[id] || 99)) list.push(id); }
         R.waves.push(list);
       }
       if (type === 'chest') R.chest = { x: w / 2, y: 130, hidden: true };
+      else if (!G.ri && !bot?.god && SAVE.usable('guns').length) { R.starter = true; R.chest = { x: w / 2, y: h - 150, gun: true }; R.obs = R.obs.filter(o => hypot(o.x + o.w / 2 - w / 2, o.y + o.h / 2 - (h - 150)) > 90); } // every round opens with a gun chest
     } else if (type === 'npc') { npcRoom(); clearRoom(); }
     else if (type === 'cheat') cheatRoom(G.round === 2 ? s.cheat : Object.keys(D.cheatRooms)[(G.stage + G.round) % 5]);
     else { R.obs.push(box('speaker', 34, 150), box('speaker', w - 34, 150), box('speaker', 34, h - 90), box('speaker', w - 34, h - 90)); addBoss(G.stage); G.intro = { t: 0 }; SFX.music('boss'); sfx('boss'); buzz('heavy'); }
@@ -1765,7 +1809,7 @@ const GAME = (() => {
   }
   function clearRoom() {
     if (R.clear) return;
-    R.clear = true; sfx('door'); if (final()) { const r = SAVE.clearRound(G.stage, G.round); G.bonus = r.bonus; G.first = r.first; G.coins += r.bonus; } if (R.type === 'npc') return; // the square counts as soon as the last room is clear
+    R.clear = true; sfx('door'); if (final()) { const r = SAVE.clearRound(G.stage, G.round); G.bonus = r.bonus; G.first = r.first; G.coins += r.bonus; if (G.event === 'album') for (let i = 0; i < 5; i++) { const a = SAVE.grantHack(SAVE.roll('hacks', 1)); if (i === 4) G.gifts.push(a); } } if (R.type === 'npc') return; // the square counts as soon as the last room is clear
     buzz('success'); clearFoes(); for (const w of G.warns) w.gone = true;
     for (let i = 0; i < 8; i++) bloom(R.w * (.14 + floor(i / 2) * .24), R.h * (i % 2 ? .75 : .25), 230, NEON[i % 6]);
     if (R.type !== 'boss') banner(final() ? 'ROUND CLEAR' : 'ROOM CLEAR', final() ? 'LEAVE THROUGH THE DOOR' : 'THE DOOR IS OPEN');
@@ -1783,9 +1827,9 @@ const GAME = (() => {
   }
 
   function npcRoom() {
-    const w = { reseller: 3, dev: 3, manager: G.quest ? 0 : 2, producer: p.guns.length > 1 ? 3 : 1, scalper: 1.6, medic: p.hp < p.max ? 1 + 6 * (1 - p.hp / p.max) : 0 }, ids = [];
+    const w = { reseller: SAVE.usable('guns').length > 1 ? 3 : 0, dev: SAVE.usable('hacks').length > 2 ? 3 : 0, manager: G.quest ? 0 : 2, producer: p.guns.length > 1 ? 3 : 1, scalper: 1.6, medic: p.hp < p.max ? 1 + 6 * (1 - p.hp / p.max) : 0 }, ids = [];
     while (ids.length < 2) { let r = rnd(Object.values(w).reduce((a, b) => a + b)); for (const k in w) if ((r -= w[k]) < 0) { ids.push(k); w[k] = 0; break; } }
-    const three = (kind, skip) => { const got = []; for (let t = 0; got.length < 3 && t < 60; t++) { const q = SAVE.roll(kind); if (!got.includes(q) && !skip.includes(q)) got.push(q); } return got; };
+    const three = (kind, skip) => { const got = []; for (let t = 0; got.length < 3 && t < 60; t++) { const q = SAVE.roll(kind); if (q && !got.includes(q) && !skip.includes(q)) got.push(q); } return got; };
     R.npcs = ids.map((id, i) => {
       const n = D.npcs[id], price = (k, r) => round((r === undefined ? D.prices[k] : D.prices[k][r]) * n.mult * scale('coins') / 5) * 5, offers = {
         gun: () => three('guns', p.guns).map(g => ({ kind: 'gun', id: g, price: price('gun', D.guns[g].rarity), label: D.guns[g].name })),
@@ -1817,7 +1861,7 @@ const GAME = (() => {
     if (o.kind === 'gamble') banner(o.label = gamble(), 'TICKET BOT'); // seen once the shop closes
     return true;
   }
-  function newHack(id) { if (SAVE.grantHack(id).isNew) G.unlocked.push({ kind: 'hack', id }); addHack(id); }
+  function newHack(id) { SAVE.grantHack(id); addHack(id); }
   // about 52 coins back per 100 on average plus the odd item, with a real jackpot
   function gamble() {
     const r = rnd(), win = n => { n = round(n * scale('coins')); G.cash += n; sfx('coin'); return `+$${n}`; };
@@ -1826,7 +1870,7 @@ const GAME = (() => {
     if (r < .8) return win(180);
     if (r < .87) { S.keys++; sfx('key'); return '+1 KEY'; }
     if (r < .93) { p.hp = min(p.max, p.hp + 1); return '+1 HEART'; }
-    if (r < .965) { const id = SAVE.roll('guns', 1); giveGun(id); sfx('rare'); return D.guns[id].name; }
+    if (r < .965) { const id = SAVE.roll('guns', 1); if (!id) return win(180); giveGun(id); sfx('rare'); return D.guns[id].name; }
     if (r < .985) { const id = SAVE.roll('hacks', 1); newHack(id); sfx('rare'); return D.hacks[id].name; }
     sfx('super'); return win(1000);
   }
@@ -1876,7 +1920,7 @@ const GAME = (() => {
     for (const w of G.warns) if (!w.gone && (w.t -= dt) <= 0) { w.gone = true; addMob(w.id, w.x, w.y, w.o); }
     cull(G.warns, w => w.gone);
     if (R.waves.length && !R.clear) {
-      const left = G.mobs.length + G.warns.length; R.waveT -= dt;
+      const left = G.mobs.length + G.warns.length; if (!R.starter || R.chest.open) R.waveT -= dt;
       if (R.wave < R.waves.length) { if (R.waveT <= 0 && (!R.wave || left <= 3 + tier() * .6)) { for (const id of R.waves[R.wave++]) { const s = freeSpot(140); warn(id, s.x, s.y, null, rnd(.45, .9)); } R.waveT = .8; sfx('door'); } }
       else if (!left) clearRoom();
     }
@@ -1886,7 +1930,7 @@ const GAME = (() => {
     const c = R.chest;
     if (c && !c.hidden && !c.open && hypot(p.x - c.x, p.y - c.y) < 38) {
       if (c.locked && S.keys < 1) { if (!(c.no > G.t)) { c.no = G.t + 1.4; text('NEED A KEY', c.x, c.y - 44, { size: 16, red: true, dur: 1.2 }); sfx('deny'); } }
-      else { if (c.locked) S.keys--; c.open = true; sfx('chest'); buzz('success'); fx('poof', c.x, c.y - 10, 1.4); grant(SAVE.openChest({ needs: R.clear ? undefined : R.needs, min: c.min || 0, cash: scale('coins') })); }
+      else { if (c.locked) S.keys--; c.open = true; sfx('chest'); buzz('success'); fx('poof', c.x, c.y - 10, 1.4); grant({ quick: c.gun, ...SAVE.openChest({ needs: R.clear ? undefined : R.needs, min: c.min || 0, gun: c.gun, cash: scale('coins') }) }); }
     }
     if (R.npcs) for (const n of R.npcs) { const d = hypot(p.x - n.x, p.y - n.y - 20); if (d < 52 && !n.said) return talk(n); if (d > 80) n.said = false; }
   }
@@ -1916,8 +1960,8 @@ const GAME = (() => {
   }
   function finish() {
     const won = G.state === 'won', done = G.ri / G.rooms.length, out = SAVE.cashOut(G.cash, won ? 0 : G.stage + G.round / 10, won ? 0 : done);
-    const { state, stage, round: at, rec, bonus, first, kills, cash, time, xp, ups, unlocked, nukes } = G, coins = G.coins + out.coins; GAME.quit();
-    UI.results({ win: state === 'won', stage, round: at, rec, bonus, first, kills, cash, banked: out.banked, tried: out.tried, coins, time: round(time), xp, ups, unlocked, nukes });
+    const { state, stage, round: at, rec, bonus, first, kills, cash, time, xp, ups, unlocked, nukes } = G, coins = G.coins + out.coins, tough = G.tough, event = G.event; GAME.quit(); SAVE.rollEvent(stage, at);
+    UI.results({ win: state === 'won', stage, round: at, rec, bonus, first, kills, cash, banked: out.banked, tried: out.tried, coins, tough, event, time: round(time), xp, ups, unlocked, nukes });
   }
 
   // ---------- drawing ----------
@@ -2070,9 +2114,9 @@ const GAME = (() => {
   }
   function drawDoor() {
     const x = R.w / 2, chest = R.chest && !R.chest.open;
-    if (R.clear && G.state !== 'won') { // light pours out, and a trail of arrows runs from the player to the way on
+    if ((R.clear || R.starter && chest) && G.state !== 'won') { // light pours out, and a trail of arrows runs from the player to the way on
       const c = NEON[floor(G.rt * 4) % 6], to = chest ? R.chest : { x, y: 6 }, dx = to.x - p.x, dy = to.y - p.y, l = hypot(dx, dy) || 1, a = atan2(dy, dx);
-      g.globalAlpha = .28 + abs(sin(G.rt * 4)) * .22; g.fillStyle = c; g.beginPath(); g.moveTo(x - 26, 0); g.lineTo(x + 26, 0); g.lineTo(x + 92, 120); g.lineTo(x - 92, 120); g.fill(); g.globalAlpha = 1;
+      g.globalAlpha = R.clear ? .28 + abs(sin(G.rt * 4)) * .22 : 0; g.fillStyle = c; g.beginPath(); g.moveTo(x - 26, 0); g.lineTo(x + 26, 0); g.lineTo(x + 92, 120); g.lineTo(x - 92, 120); g.fill(); g.globalAlpha = 1;
       for (let d = 34 + G.rt * 70 % 38; d < l - 26; d += 38) arrow(p.x + dx / l * d, p.y + dy / l * d, a, 8, c);
     }
     spr(R.open > .5 ? 'door_open' : 'door_closed', x, -28);
@@ -2198,7 +2242,7 @@ const GAME = (() => {
     }
     if (!G.boss?.some(b => !b.dead) && G.state === 'play') { // where am I, and what is left to do
       const l = x0 + 186, r = bx - (G.nuke && W >= 700 ? 106 : 18), x = (l + r) / 2, left = G.mobs.length + G.warns.length, go = R.clear && !(R.chest && !R.chest.open), c = NEON[floor(G.rt * 4) % 6];
-      if (R.clear) { const k = 1 + abs(sin(G.rt * 5)) * .1; tag(go ? final() ? 'DONE! LEAVE' : 'DOOR OPEN' : 'OPEN THE CHEST', x, y0 + 14, 19 * k, c, INK, 16); }
+      if (R.clear || R.starter && !R.chest.open) { const k = 1 + abs(sin(G.rt * 5)) * .1; tag(go ? final() ? 'DONE! LEAVE' : 'DOOR OPEN' : 'OPEN THE CHEST', x, y0 + 14, 19 * k, c, INK, 16); }
       else { txt(`ROOM ${G.ri + 1}/${G.rooms.length}`, x, y0 + 7, 13, PAPER, INK); if (R.waves.length) txt(R.wave ? `WAVE ${R.wave}/${R.waves.length}  ${left} LEFT` : 'GET READY', x, y0 + 25, 17, PAPER, INK); }
     }
     if (G.quest) { const q = G.quest, s = q.done ? 'QUEST DONE: CLEAR THE ROOM' : q.text.toUpperCase() + (q.goal > 1 ? ` ${q.n}/${q.goal}` : ''), z = 13 + q.pop * 8; strip(x0, y, width(s, z) + 16, 21, q.done ? RED : PAPER, 9); txt(s, x0 + 8, y + 12, z, q.done ? PAPER : INK, null, 'left'); y += 28; }
@@ -2223,7 +2267,7 @@ const GAME = (() => {
     const x = (wx - cam.x) * Z + W / 2, y = (wy - cam.y) * Z + H / 2; if (x > -8 && x < W + 8 && y > safe.t + 40 && y < H) return;
     const cx = clamp(x, safe.l + 16, W - safe.r - 16), cy = clamp(y, safe.t + 64, H - safe.b - 24); arrow(cx, cy, atan2(y - cy, x - cx), r, fill);
   }
-  function arrows() { for (const m of G.mobs) if (!m.hide) point(m.x, m.y, m.boss ? 12 : 8, RED); if (!R.clear || G.state !== 'play') return; point(R.w / 2, -20, 14, PAPER); if (R.chest && !R.chest.open) point(R.chest.x, R.chest.y, 10, PAPER); }
+  function arrows() { for (const m of G.mobs) if (!m.hide) point(m.x, m.y, m.boss ? 12 : 8, RED); if (G.state !== 'play') return; if (R.clear) point(R.w / 2, -20, 14, PAPER); else if (!R.starter) return; if (R.chest && !R.chest.open) point(R.chest.x, R.chest.y, 10, PAPER); }
   function drawButtons(right) {
     const cx = right - 26, cy = H - safe.b - 46, id = p.guns[p.gi], d = D.guns[id], n = G.hacks.length, up = max(1, floor((cy - 154 - safe.t) / 60) + 1);
     disc(cx, cy, 34, PAPER); const gw = ART.size('gun_' + id)[0], k = min(1.4, 52 / gw); spr('gun_' + id, cx - gw * k * .2, cy - 4, false, k);
@@ -2353,8 +2397,8 @@ const GAME = (() => {
     running: false, get hacks() { return G?.hacks; },
     start({ stage = 0, round: at = 0 } = {}) {
       if (!cv) boot(); cancelAnimationFrame(raf); letGo(); resize(); for (const q of PARTS) q.life = 0; for (const k in heard) delete heard[k]; whites = {};
-      const st = SAVE.stats(), guns = ['fingers']; if (S.gun !== 'fingers') guns.push(S.gun); stage = clamp(stage, 0, D.stages.length - 1);
-      G = { stage, round: at, rooms: D.rooms[at], rec: D.mobLevel(stage, at), cash: D.startCash + (S.gun === 'moneygun' ? 150 : 0), bonus: 0, first: false, ri: 0, st, t: 0, rt: 0, time: 0, stageT: 0, stop: 0, lastStop: -1, slow: 0, shake: 0, flash: 0, hurt: 0, state: 'play', endT: 0, heat: 0, ban: 0, combo: 0, comboT: 0, comboPop: 0, killT: [], streak: 0, nuke: false, nuking: null, nukes: 0, siren: 0, kills: 0, coins: 0, purse: 0, xp: 0, ups: 0, unlocked: [], gifts: [], evaded: false, altCd: 0, quest: null, banner: null, wipe: null, intro: null, boss: null, near: null,
+      const st = SAVE.stats(), guns = ['fingers']; SAVE.fix(); stage = clamp(stage, 0, D.stages.length - 1);
+      G = { stage, round: at, rooms: D.rooms[at], rec: D.mobLevel(stage, at), tough: SAVE.tougher(stage, at), event: SAVE.eventAt(stage, at), cash: D.startCash, bonus: 0, first: false, ri: 0, st, t: 0, rt: 0, time: 0, stageT: 0, stop: 0, lastStop: -1, slow: 0, shake: 0, flash: 0, hurt: 0, state: 'play', endT: 0, heat: 0, ban: 0, combo: 0, comboT: 0, comboPop: 0, killT: [], streak: 0, nuke: false, nuking: null, nukes: 0, siren: 0, kills: 0, coins: 0, purse: 0, xp: 0, ups: 0, unlocked: [], gifts: [], evaded: false, altCd: 0, quest: null, banner: null, wipe: null, intro: null, boss: null, near: null,
         mobs: [], shots: [], foes: [], drops: [], texts: [], zones: [], warns: [], fx: [], shocks: [], clouds: [], booms: [], blooms: [], pops: [], splats: [], hype: 0, hypeT: 0, turnt: 0, pxp: 0, lv: 0, picks: 0, hacks: S.loadout.map(id => ({ id, t: 0, dur: SAVE.hackDur(id) })) };
       p = G.p = { x: 0, y: 0, vx: 0, vy: 0, px: 0, py: 0, r: 11, hp: st.hp, max: st.hp, a: 0, guns, gi: guns.length - 1, ammo: {}, cd: 0, roll: 0, rollCd: 0, rollA: 0, inv: 0, swapT: 0, spool: 0, climb: 0, spinA: 0, kick: 0, muzzle: 0, side: 1, anim: 0, walk: false, perks: {}, leech: 0, adT: 2, trail: [], trailY: [], ti: 0 };
       for (const id of guns) p.ammo[id] = fullAmmo(id);
@@ -2422,13 +2466,17 @@ const UI = (() => {
   const seen = () => s.seen || (s.seen = { aimbot: 1, fingers: 1 });
   const isNew = id => !seen()[id];
   const dots = {
-    guns: () => s.guns.some(isNew) || Object.keys(DATA.guns).some(id => !s.guns.includes(id) && s.coins >= DATA.guns[id].price),
-    hacks: () => Object.keys(s.hacks).some(isNew),
-    upgrades: () => Object.keys(DATA.upgrades).some(id => { const c = SAVE.upgradeCost(id); return c !== null && s.coins >= c; }),
+    guns: () => Object.keys(DATA.guns).some(id => SAVE.canBuy('guns', id)),
+    hacks: () => Object.keys(DATA.hacks).some(id => SAVE.canBuy('hacks', id) || SAVE.has('hacks', id) && isNew(id)),
+    upgrades: () => Object.keys(DATA.upgrades).some(id => { const c = SAVE.upgradeCost(id); return c !== null && s.coins >= c && SAVE.upgradeLvl(id) <= s.level; }),
   };
+  const byLvl = kind => Object.keys(DATA[kind]).sort((a, b) => (DATA[kind][a].lvl || 0) - (DATA[kind][b].lvl || 0));
+  const coin = (n, h = 15) => pic('ui_coin', h) + num(n);
+  // under every gun and hack: yours, for sale, or the level that brings it
+  const state = (kind, id, mine) => SAVE.has(kind, id) ? mine : SAVE.isUnlocked(kind, id) ? coin(DATA[kind][id].price) : `LVL ${DATA[kind][id].lvl}`;
 
   /* ---------- screens ---------- */
-  let screen = null, cur = null, sel = { hack: 'aimbot', gun: s.gun, round: 0 }, token = null; // token: the square the little hero stands on
+  let screen = null, cur = null, sel = { hack: 'aimbot', gun: 'glock', round: 0 }, token = null; // token: the square the little hero stands on
   const slots = () => {
     const n = SAVE.stats().slots;
     return `<div class="slots">${range(4, i => {
@@ -2463,62 +2511,71 @@ const UI = (() => {
           ${shut ? pic('ui_lock_s', 36, 'lock') : ''}<span class="name">${b.boss}</span>${last ? '<span class="super">SUPER HARD</span>' : ''}</button>`;
       }).join('')}</section>
       <button class="start" data-do="start" aria-label="start run">${pic('ui_start', 74)}${pic('ui_tape', 18, 'tape l')}${pic('ui_tape', 18, 'tape r')}</button>
-      <nav class="tabs">${['guns', 'hacks', 'upgrades'].map(t => `<button data-do="go" data-id="${t}">${t.toUpperCase()}${dots[t]() ? '<i class="dot" aria-label="new"></i>' : ''}</button>`).join('')}</nav></div>`;
+      <nav class="tabs">${['guns', 'hacks', 'upgrades', 'ladder'].map(t => `<button data-do="go" data-id="${t}">${t.toUpperCase()}${dots[t] && dots[t]() ? '<i class="dot" aria-label="new"></i>' : ''}</button>`).join('')}</nav></div>`;
     },
 
     map() {
       const at = s.stage, st = DATA.stages[at], n = sel.round, boss = n === 10, need = DATA.mobLevel(at, n), gap = need - s.level;
-      const open = SAVE.isOpen(at, n), pay = SAVE.roundPay(at, n);
+      const open = SAVE.isOpen(at, n), pay = SAVE.roundPay(at, n), ev = DATA.events.list[SAVE.eventAt(at, n)], tough = Math.round(SAVE.tougher(at, n));
       const sq = (name, i) => {
         const clear = SAVE.isClear(at, i), shut = !SAVE.isOpen(at, i), lv = DATA.mobLevel(at, i), col = i >> 1, low = i % 4 === 1 || i % 4 === 2;
         return `<button class="sq torn ${clear ? 'clear' : shut ? 'shut' : 'now'} ${i === n ? 'on' : ''} ${i % 2 ? 'right' : low ? 'up' : 'down'}" style="grid-area:${low ? 2 : 1}/${col + 1}" data-do="square" data-id="${i}" aria-label="round ${i + 1}, ${name}, mob level ${lv}${shut ? ', locked' : clear ? ', clear' : ''}">
-          <span class="no">${i + 1}</span><b>${name}</b><span class="tag ${lv > s.level ? 'red' : ''}">LVL ${lv}</span>${shut ? pic('ui_lock_s', 22, 'lk') : clear ? '<i class="tick">DONE</i>' : ''}</button>`;
+          <span class="no">${i + 1}</span><b>${name}</b>${SAVE.eventAt(at, i) ? `<span class="ev">${DATA.events.list[SAVE.eventAt(at, i)].name}</span>` : ''}<span class="tag ${lv > s.level ? 'red' : ''}">LVL ${lv}</span>${shut ? pic('ui_lock_s', 22, 'lk') : clear ? '<i class="tick">DONE</i>' : ''}</button>`;
       };
       const shutB = !SAVE.isOpen(at, 10), clearB = SAVE.isClear(at, 10);
       return `<header class="head"><button class="back" data-do="go" data-id="home" aria-label="back">&lt;</button>
           <button class="arrow ${at ? '' : 'off'}" data-do="world" data-id="${at - 1}" aria-label="boss before">&lt;</button><div class="where"><b>${st.place}</b>BOSS ${at + 1} OF ${DATA.stages.length}</div><button class="arrow ${at < Math.min(s.beaten, DATA.stages.length - 1) ? '' : 'off'}" data-do="world" data-id="${at + 1}" aria-label="next boss">&gt;</button>
-          <span class="lab torn you">YOU LVL ${s.level}<i class="xp" style="width:${Math.min(100, 100 * s.xp / SAVE.xpNeed()) * .9}%"></i></span>${wallet()}</header>
+          <button class="lab torn you" data-do="go" data-id="ladder" aria-label="level ${s.level}, open the ladder">YOU LVL ${s.level}<i class="xp" style="width:${Math.min(100, 100 * s.xp / SAVE.xpNeed()) * .9}%"></i></button>${wallet()}</header>
         <section class="map" aria-label="rounds">${st.rounds.map(sq).join('')}
           <button class="sq torn end ${clearB ? 'clear' : shutB ? 'shut' : 'now'} ${boss ? 'on' : ''}" data-do="square" data-id="10" aria-label="boss, ${st.boss}, level ${DATA.mobLevel(at, 10)}${shutB ? ', locked' : ''}"><span class="shot">${pic('portrait_' + st.id, 118)}</span><span class="tag red">BOSS LVL ${DATA.mobLevel(at, 10)}</span>${shutB ? pic('ui_lock_s', 40, 'lk') : clearB ? '<i class="tick">DONE</i>' : ''}<b>${st.boss}</b></button>
           <i class="me">${pic('hero_idle_0', 54)}</i></section>
         <section class="go"><div class="info"><h2>${boss ? 'BOSS: ' + st.boss : `ROUND ${n + 1}: ${st.rounds[n]}`}</h2>
-          <p>${!open ? 'CLEAR THE SQUARES BEFORE IT FIRST' : gap <= 0 ? `<span class="tag ok">YOU ARE READY</span> CLEAR IT FOR ${pic('ui_coin', 16)}${num(pay)}` : `<span class="tag red">${gap} LVL${gap > 1 ? 'S' : ''} TOO LOW</span> ${gap >= DATA.under.double ? 'HITS HURT DOUBLE' : 'TOUGHER MOBS'}`}</p></div>
+          <p>${!open ? 'CLEAR THE SQUARES BEFORE IT FIRST' : gap <= 0 ? `<span class="tag ok">YOU ARE READY</span> CLEAR IT FOR ${pic('ui_coin', 16)}${num(pay)}` : `<span class="tag red">${gap} LVL${gap > 1 ? 'S' : ''} TOO LOW</span> ${gap >= DATA.under.double ? 'HITS HURT DOUBLE' : 'TOUGHER MOBS'}`}</p>${ev && open ? `<p><span class="ev">${ev.name}</span> ${ev.desc}</p>` : tough && open ? `<p>YOUR GEAR IS GOOD: MOBS +${tough} LVL${tough > 1 ? 'S' : ''}, MORE COINS</p>` : ''}</div>
           <button class="btn alt small" data-do="go" data-id="upgrades">UPGRADES${dots.upgrades() ? '<i class="dot" aria-label="new"></i>' : ''}</button><button class="btn alt small" data-do="go" data-id="guns">GUNS${dots.guns() ? '<i class="dot" aria-label="new"></i>' : ''}</button><button class="btn alt small" data-do="go" data-id="hacks">HACKS${dots.hacks() ? '<i class="dot" aria-label="new"></i>' : ''}</button>
           <button class="btn big ${open ? '' : 'off'}" data-do="play">${open ? 'PLAY' : 'LOCKED'}</button></section>`;
     },
 
     hacks() {
-      const id = sel.hack, h = DATA.hacks[id], lv = s.hacks[id], on = s.loadout.includes(id);
+      const id = sel.hack, h = DATA.hacks[id], lv = SAVE.has('hacks', id) ? s.hacks[id] : 0, sale = SAVE.isUnlocked('hacks', id), need = DATA.hackCopies[lv - 1], on = s.loadout.includes(id);
       return head('HACKS') + `<section class="strip" aria-label="equipped hacks">${slots()}</section>
-      <div class="scroll"><div class="grid g4">${Object.keys(DATA.hacks).map(k => {
-        const has = s.hacks[k];
-        return `<button class="cell ${k === id ? 'sel' : ''}" data-do="pick" data-kind="hack" data-id="${k}" aria-label="${has ? DATA.hacks[k].name : 'locked hack'}"><span class="frame">${hackFrame(k, !has)}${s.loadout.includes(k) ? '<span class="tag on">ON</span>' : ''}${has ? `<span class="tag lv">${has}</span>` : ''}${has && isNew(k) ? '<i class="dot"></i>' : ''}</span>${has ? DATA.hacks[k].name : '???'}</button>`;
+      <div class="scroll"><div class="grid g4">${byLvl('hacks').map(k => {
+        const has = SAVE.has('hacks', k) && s.hacks[k];
+        return `<button class="cell ${k === id ? 'sel' : ''}" data-do="pick" data-kind="hack" data-id="${k}" aria-label="${DATA.hacks[k].name}${has ? '' : ', not unlocked'}"><span class="frame">${hackFrame(k, !SAVE.isUnlocked('hacks', k))}${SAVE.canBuy('hacks', k) ? '<i class="dot"></i>' : ''}${s.loadout.includes(k) ? '<span class="tag on">ON</span>' : ''}${has ? `<span class="tag lv">${has}</span>` : ''}${has && isNew(k) ? '<i class="dot"></i>' : ''}</span><span class="two">${DATA.hacks[k].name}</span><small class="${has ? 'ok' : ''}">${state('hacks', k, 'YOURS')}</small></button>`;
       }).join('')}</div></div>
-      <section class="sheet"><div class="row">${hackFrame(id, !lv)}<div class="grow"><h2>${lv ? h.name : '???'} ${tag(h.rarity)}</h2>${lv ? pips(lv, DATA.hackMaxLevel).replace('"pips"', '"pips" style="margin-top:8px"') : ''}</div></div>
-        <p style="margin:6px 0 8px;min-height:40px">${lv ? h.desc : 'You do not own this cheat yet. Chests and shady people have it.'}</p>
-        <div class="row"><p class="grow" style="font-size:15px">${!lv ? '' : h.passive ? 'ALWAYS ON' : `${h.dur ? `LASTS ${SAVE.hackDur(id).toFixed(1)}s<br>` : ''}BAN METER +${h.heat}`}</p>
-        ${lv ? `<button class="btn ${on ? 'off' : ''}" data-do="equip" data-id="${id}" style="min-width:150px">${on ? 'UNEQUIP' : 'EQUIP'}</button>` : `<span class="tag" style="font-size:18px;line-height:26px">LOCKED</span>`}</div></section>`;
+      <section class="sheet"><div class="row">${hackFrame(id, !lv)}<div class="grow"><h2>${h.name} ${tag(h.rarity)}</h2>${lv ? pips(lv, DATA.hackMaxLevel).replace('"pips"', '"pips" style="margin-top:8px"') : ''}</div></div>
+        <p style="margin:6px 0 8px;min-height:40px">${h.desc}${need ? `<br>${s.copies[id] || 0}/${need} COPIES TO LEVEL ${lv + 1}. CHESTS HAVE THEM.` : ''}</p>
+        <div class="row"><p class="grow" style="font-size:15px">${h.passive ? 'ALWAYS ON' : `${h.dur ? `LASTS ${SAVE.hackDur(id).toFixed(1)}s<br>` : ''}BAN METER +${h.heat}`}</p>
+        ${lv ? `<button class="btn ${on ? 'off' : ''}" data-do="equip" data-id="${id}" style="min-width:150px">${on ? 'UNEQUIP' : 'EQUIP'}</button>` : sale ? `<button class="btn ${s.coins < h.price ? 'alt' : ''}" data-do="unlock" data-kind="hacks" data-id="${id}" style="min-width:150px">UNLOCK ${coin(h.price, 22)}</button>` : `<span class="tag" style="font-size:18px;line-height:26px">REACH LVL ${h.lvl}</span>`}</div></section>`;
     },
 
     guns() {
-      const id = sel.gun, g = DATA.guns[id], own = s.guns.includes(id);
+      const id = sel.gun, g = DATA.guns[id], own = SAVE.has('guns', id), sale = SAVE.isUnlocked('guns', id);
       const bar = (name, v) => `<div class="bar">${name}${pips(Math.max(1, Math.min(10, Math.round(v * 10))), 10)}</div>`;
-      return head('GUNS') + `<div class="scroll"><div class="grid g4">${Object.keys(DATA.guns).map(k => {
-        const has = s.guns.includes(k);
-        return `<button class="cell ${k === id ? 'sel' : ''}" data-do="pick" data-kind="gun" data-id="${k}"><span class="frame">${gunSmall(k)}${s.gun === k ? '<span class="tag on">ON</span>' : ''}${has && isNew(k) ? '<i class="dot"></i>' : ''}</span><span class="two">${DATA.guns[k].name}</span><small>${has ? 'OWNED' : pic('ui_coin', 15) + num(DATA.guns[k].price)}</small></button>`;
+      return head('GUNS') + `<div class="scroll"><div class="grid g4">${byLvl('guns').map(k => {
+        const has = SAVE.has('guns', k);
+        return `<button class="cell ${k === id ? 'sel' : ''}" data-do="pick" data-kind="gun" data-id="${k}"><span class="frame">${has ? gunSmall(k) : frame(DATA.guns[k].rarity, fit('gunbig_' + k, 74, 46, SAVE.isUnlocked('guns', k) ? '' : 'ghost'))}${SAVE.canBuy('guns', k) ? '<i class="dot"></i>' : ''}</span><span class="two">${DATA.guns[k].name}</span><small class="${has ? 'ok' : ''}">${state('guns', k, k === 'fingers' ? 'ALWAYS' : 'IN CHESTS')}</small></button>`;
       }).join('')}</div></div>
       <section class="sheet"><h2>${g.name} ${tag(g.rarity)}</h2><div class="row" style="margin:6px 0 8px">${fit('gunbig_' + id, 130, 74)}<div class="grow">
         ${bar('DAMAGE', Math.sqrt(g.dmg * g.pellets / 130))}${bar('FIRE RATE', Math.sqrt(g.rate / 24))}${bar('ACCURACY', 1 - g.spread * 2.6)}${bar('AMMO', g.ammo === Infinity ? 1 : g.ammo / 500)}</div></div>
         <div class="row"><p class="grow" style="font-size:15px">${g.desc}</p>
-        ${own ? `<button class="btn ${s.gun === id ? 'off' : ''}" data-do="gun" data-id="${id}" style="min-width:150px">${s.gun === id ? 'EQUIPPED' : 'EQUIP'}</button>` : `<button class="btn" data-do="buygun" data-id="${id}" style="min-width:150px">BUY ${pic('ui_coin', 22)}${num(g.price)}</button>`}</div></section>`;
+        ${own ? `<span class="tag ok" style="font-size:17px;line-height:26px">${id === 'fingers' ? 'YOU START WITH IT' : 'DROPS IN YOUR ROUNDS'}</span>` : sale ? `<button class="btn ${s.coins < g.price ? 'alt' : ''}" data-do="unlock" data-kind="guns" data-id="${id}" style="min-width:150px">UNLOCK ${coin(g.price, 22)}</button>` : `<span class="tag" style="font-size:18px;line-height:26px">REACH LVL ${g.lvl}</span>`}</div></section>`;
     },
 
     upgrades() {
       return head('UPGRADES') + `<div class="scroll" style="padding-bottom:var(--sb)"><div class="ups">${Object.entries(DATA.upgrades).map(([id, u]) => {
-        const lv = s.up[id] || 0, c = SAVE.upgradeCost(id), poor = c > s.coins;
+        const lv = s.up[id] || 0, c = SAVE.upgradeCost(id), wait = c !== null && SAVE.upgradeLvl(id) > s.level, poor = c > s.coins || wait;
         return `<div class="up torn" data-up="${id}">${pic('up_' + id, 44)}<div style="flex:1;min-width:0"><h2>${u.name} <span style="font-size:15px">${lv}/${u.max}</span></h2><p>${u.desc}</p>${pips(lv, u.max)}</div>
-          <button class="btn ${c === null || poor ? 'alt' : ''}" data-do="up" data-id="${id}" aria-label="${c === null ? 'maxed' : `buy ${u.name} for ${c} coins`}">${c === null ? 'MAX' : pic('ui_coin', 20) + num(c)}</button></div>`;
+          <button class="btn ${c === null || poor ? 'alt' : ''}" data-do="up" data-id="${id}" aria-label="${c === null ? 'maxed' : `buy ${u.name} for ${c} coins`}">${c === null ? 'MAX' : wait ? `LVL ${SAVE.upgradeLvl(id)}` : pic('ui_coin', 20) + num(c)}</button></div>`;
       }).join('')}</div></div>`;
+    },
+
+    // Every level brings one thing into the shop.
+    ladder() {
+      const all = ['guns', 'hacks'].flatMap(kind => Object.keys(DATA[kind]).filter(id => DATA[kind][id].lvl).map(id => ({ ...DATA[kind][id], kind, id }))).sort((a, b) => a.lvl - b.lvl), left = Math.ceil(SAVE.xpNeed() - s.xp);
+      return head('LADDER') + `<div class="scroll" style="padding-bottom:var(--sb)"><p class="rule">YOU ARE LEVEL ${s.level}. ${num(left)} XP TO THE NEXT. ONLY PLAYING GETS YOU UP.</p><div class="grid g4">${all.map(x => {
+        const has = SAVE.has(x.kind, x.id), open = x.lvl <= s.level;
+        return `<button class="cell rung ${open ? 'open' : ''}" data-do="rung" data-kind="${x.kind}" data-id="${x.id}" aria-label="level ${x.lvl}, ${x.name}"><em>LVL ${x.lvl}</em><span class="frame">${x.kind === 'guns' ? frame(x.rarity, fit('gunbig_' + x.id, 74, 46, open ? '' : 'ghost')) : hackFrame(x.id, !open)}${SAVE.canBuy(x.kind, x.id) ? '<i class="dot"></i>' : ''}</span><span class="two">${x.name}</span><small class="${has ? 'ok' : ''}">${has ? 'UNLOCKED' : open ? coin(x.price) : 'LOCKED'}</small></button>`;
+      }).join('')}</div><button class="btn off" data-do="reset" style="display:block;margin:18px auto 14px">START OVER FROM LEVEL 1</button></div>`;
     },
   };
 
@@ -2542,7 +2599,7 @@ const UI = (() => {
   function tear() { const t = document.createElement('div'); t.className = 'tear'; t.onanimationend = () => t.remove(); root.append(t); }
   function show(name) {
     if (name === 'home') { closeAll(); music('home'); s.stage = Math.min(s.stage, s.beaten, DATA.stages.length - 1); }
-    if (name === 'hacks' && s.loadout.length && !s.hacks[sel.hack]) sel.hack = s.loadout[0];
+    if (name === 'hacks' && !DATA.hacks[sel.hack]) sel.hack = s.loadout[0];
     if (name === 'home' || name === 'map') from = name;
     if (name === 'map') { closeAll(); music('home'); }
     screen = name; draw(); tear();
@@ -2603,7 +2660,7 @@ const UI = (() => {
     const it = item(res.kind, res.id), r = it.rarity, wide = res.kind === 'gun', CELL = 127, N = 29, HIT = 22, half = root.clientWidth / 2;
     const el = over('chest', `<div class="rays"></div><div class="box">${pic('ui_body', 156, 'body')}${pic('ui_lid', 110, 'lid')}${pic('ui_lock', 132, 'lk')}</div><div class="tapme"><span>TAP IT</span></div>`, 'chest');
     const box = el.querySelector('.box'), rays = el.querySelector('.rays');
-    let taps = 0, skip = false, state = 'shut';
+    let taps = res.quick ? 2 : 0, skip = false, state = 'shut';
     el.onclick = () => {
       if (state === 'reel') skip = true;
       if (state !== 'shut') return;
@@ -2617,7 +2674,7 @@ const UI = (() => {
     function reel() {
       if (!el.isConnected) return;
       state = 'reel'; box.remove(); rays.style.transform = 'scale(0)';
-      const ids = Object.keys(DATA[res.kind + 's']).filter(id => id !== 'fingers');
+      const ids = [...new Set([...SAVE.usable(res.kind + 's'), res.id])]; // only what can really drop
       const cells = range(N, i => { const id = i === HIT ? res.id : ids[Math.random() * ids.length | 0]; return itemFrame(res.kind, id).replace('class="frame"', `class="frame" data-i="${i}"`); });
       el.insertAdjacentHTML('beforeend', `<div class="reel"><div class="belt">${cells.replace(/<span class="frame"/g, '<span style="width:127px;text-align:center"><span class="frame"').replace(/<\/span><\/span>(?=<span style|$)/g, '</span></span></span>')}</div></div><i class="needle"></i>`);
       const belt = el.querySelector('.belt'), end = HIT * CELL + CELL / 2 - half + (Math.random() - .5) * 50, ms = calm ? 1 : 2300;
@@ -2634,10 +2691,10 @@ const UI = (() => {
     function land() {
       if (!el.isConnected) return;
       state = 'won'; el.querySelector('.reel').remove(); el.querySelector('.needle').remove();
-      const max = DATA.hackMaxLevel, up = res.kind === 'hack' && !res.isNew && !res.refund;
+      const max = DATA.hackMaxLevel, up = !!res.up;
       if (r === 2) { rays.classList.add('spin'); rays.style.transform = 'scale(1)'; } else if (r === 1) rays.style.transform = 'scale(.34)';
       el.insertAdjacentHTML('beforeend', `<i class="pow"></i><div class="won" aria-live="polite"><div class="big">${itemFrame(res.kind, res.id)}<span class="stamp r${r}">${DATA.rarity[r].name}</span></div>
-        <span class="stamp news">${res.isNew || res.kind === 'gun' && res.isNew === undefined ? 'NEW!' : up ? `LEVEL UP! ${res.level - 1} &gt; ${res.level}` : res.refund ? `MAXED. +${res.refund} COINS` : 'GOT ANOTHER ONE'}</span>
+        <span class="stamp news">${res.loan || res.kind === 'gun' ? 'FOR THIS ROUND' : res.isNew ? 'NEW!' : up ? `LEVEL UP! ${res.level - 1} &gt; ${res.level}` : res.refund ? `MAXED. +${res.refund} COINS` : `COPY ${res.copies}/${res.need} TO LEVEL ${res.level + 1}`}</span>
         <h2>${it.name}</h2>${up ? pips(res.level, max, res.level - 1) : ''}<p>${it.desc}</p>${res.cash ? `<p class="coins">+${cashTag(res.cash)}</p>` : ''}${res.coins ? `<p class="coins">${pic('ui_coin', 22)}+<span class="plus-coins">0</span></p>` : ''}<button class="btn">NICE</button></div>`);
       feel('medium', 'hit');
       const slam = () => {
@@ -2715,23 +2772,24 @@ const UI = (() => {
 
   /* ---------- results ---------- */
   function next() { // the nearest thing worth one more run
-    const g = Object.entries(DATA.guns).filter(([id, g]) => !s.guns.includes(id) && g.price).sort((a, b) => a[1].price - b[1].price)[0]; if (!g) return '';
-    const left = g[1].price - s.coins; return `<p class="next">${fit('gunbig_' + g[0], 70, 40)}${left > 0 ? `${num(left)} COINS TO THE ${g[1].name}` : `YOU CAN BUY THE ${g[1].name}`}</p>`;
+    const g = SAVE.goal(); if (!g) return '';
+    const left = g.price - s.coins, shot = g.kind === 'guns' ? fit('gunbig_' + g.id, 70, 40) : pic('hack_' + g.id, 34);
+    return `<p class="next">${shot}${g.lvl > s.level ? `LEVEL ${g.lvl} BRINGS ${g.name}` : left > 0 ? `${num(left)} COINS TO UNLOCK ${g.name}` : `YOU CAN UNLOCK ${g.name}`}</p>`;
   }
-  function results({ win, stage: at = 0, round = 0, rec = 1, bonus = 0, first = false, cash = 0, banked = 0, tried = 0, kills = 0, coins = 0, time = 0, xp = 0, ups = 0, unlocked = [], nukes = 0 }) {
+  function results({ win, stage: at = 0, round = 0, rec = 1, bonus = 0, first = false, cash = 0, banked = 0, tried = 0, kills = 0, coins = 0, time = 0, xp = 0, ups = 0, unlocked = [], nukes = 0, tough = 0, event = null }) {
     closeAll();
     const loot = unlocked.map(u => typeof u === 'string' ? { kind: DATA.guns[u] ? 'gun' : 'hack', id: u } : u).filter(u => u && (DATA.hacks[u.id] || DATA.guns[u.id]));
     const st = DATA.stages[Math.min(at, DATA.stages.length - 1)], clock = t => `${t / 60 | 0}:${String(Math.round(t % 60)).padStart(2, '0')}`;
-    const boss = round === 10, gap = rec - (s.level - ups), poor = !dots.upgrades() && !dots.guns();
+    const boss = round === 10, gap = rec - (s.level - ups), poor = !dots.upgrades() && !dots.guns() && !dots.hacks();
     const el = over('results', `${cutout(!win ? 'BANNED' : boss ? 'BOSS DOWN' : 'ROUND CLEAR')}
       <div class="run8" aria-label="${win ? 'cleared' : 'lost'} square ${round + 1} of 11">${range(11, i => `<b class="${i === round ? win ? 'now done' : 'now' : SAVE.isClear(at, i) ? 'full' : ''}">${i === 10 ? pic('skull', 14) : i + 1}</b>`)}</div>
       <p style="text-align:center;font-size:18px">${win ? boss ? at === DATA.stages.length - 1 ? 'YOU CHEATED ALL THE WAY TO THE TOP' : `${st.boss} IS DONE. NEXT: ${DATA.stages[at + 1].boss}` : `${st.rounds[round]} IS YOURS` : gap > 0 ? `MOBS WERE LVL ${rec}. YOU WERE LVL ${s.level - ups}` : boss ? `${st.boss} IS STILL STANDING` : `${st.rounds[round]} BEAT YOU`}</p>
-      <div class="tally torn">${nukes > 0 ? `<div class="nuked">${fit('nuke', 60, 40)}${nukes > 1 ? `${nukes} NUKES` : 'NUKE'} DROPPED</div>` : ''}<div class="line">KILLS<b data-n="kills">0</b></div><div class="line">TIME<b>${clock(time)}</b></div><div class="line">${win ? "ROUND PAY" : "FOR TRYING"}<b>+${num(win ? bonus : tried)}</b></div><div class="line">CASH LEFT ${cashTag(cash)}<b>+${num(banked)}</b></div><div class="line sum">COINS${pic("ui_coin", 24)}<b data-n="coins">0</b></div>
+      <div class="tally torn">${nukes > 0 ? `<div class="nuked">${fit('nuke', 60, 40)}${nukes > 1 ? `${nukes} NUKES` : 'NUKE'} DROPPED</div>` : ''}<div class="line">KILLS<b data-n="kills">0</b></div><div class="line">TIME<b>${clock(time)}</b></div><div class="line">${win ? event && /pay2|crowd/.test(event) ? DATA.events.list[event].name : "ROUND PAY" : "FOR TRYING"}<b>+${num(win ? bonus : tried)}</b></div><div class="line">CASH LEFT ${cashTag(cash)}<b>+${num(banked)}</b></div><div class="line sum">COINS${pic("ui_coin", 24)}<b data-n="coins">0</b></div>
         <div><div class="row" style="justify-content:space-between;font-size:20px"><span data-lv></span><span>+${num(xp)} XP</span></div><div class="xpbar"><b></b></div></div>
-        ${loot.length ? `<div class="loot">${loot.map(u => `<div class="cell">${u.kind === 'gun' ? gunSmall(u.id) : hackFrame(u.id)}${item(u.kind, u.id).name}</div>`).join('')}</div>` : ''}</div>
+        ${loot.length ? `<p class="fresh">NEW IN THE SHOP</p><div class="loot">${loot.map(u => `<div class="cell">${u.kind === 'gun' ? gunSmall(u.id) : hackFrame(u.id)}${item(u.kind, u.id).name}</div>`).join('')}</div>` : ''}</div>
       ${win || gap <= 0 ? next() : '<p class="next">UPGRADE, OR REPLAY OLD SQUARES FOR LEVELS</p>'}
       ${win ? '<button class="btn big" data-x="map">BACK TO THE MAP</button>' : `<button class="btn big" data-x="${gap > 0 && !poor ? 'upgrades' : 'again'}">${gap > 0 && !poor ? 'UPGRADE' : 'TRY AGAIN'}</button>`}
-      <div class="row">${win || gap <= 0 || poor ? `<button class="btn alt" data-x="upgrades">UPGRADE${dots.upgrades() ? '<i class="dot" aria-label="you can afford something"></i>' : ''}</button>` : '<button class="btn alt" data-x="again">TRY AGAIN</button>'}${win ? '' : '<button class="btn alt" data-x="map">MAP</button>'}</div>`, win ? 'you win' : 'run over');
+      <div class="row">${win || gap <= 0 || poor ? `<button class="btn alt" data-x="${SAVE.goal() && SAVE.canBuy(SAVE.goal().kind, SAVE.goal().id) ? SAVE.goal().kind : 'upgrades'}">${SAVE.goal() && SAVE.canBuy(SAVE.goal().kind, SAVE.goal().id) ? 'UNLOCK' : 'UPGRADE'}${dots.upgrades() || dots.guns() || dots.hacks() ? '<i class="dot" aria-label="you can afford something"></i>' : ''}</button>` : '<button class="btn alt" data-x="again">TRY AGAIN</button>'}${win ? '' : '<button class="btn alt" data-x="map">MAP</button>'}</div>`, win ? 'you win' : 'run over');
     const q = x => el.querySelector(x), bar = q('.xpbar > b');
     let level = s.level - ups;
     const label = () => { q('[data-lv]').textContent = `LEVEL ${level}`; };
@@ -2785,17 +2843,22 @@ const UI = (() => {
     play(_, b) { if (!SAVE.isOpen(s.stage, sel.round)) return b && nope(b); feel('heavy', 'door'); start(); },
     pick(id, b) {
       sel[b.dataset.kind] = id;
-      if ((b.dataset.kind === 'gun' ? s.guns.includes(id) : s.hacks[id]) && isNew(id)) { seen()[id] = 1; SAVE.persist(); }
+      if (SAVE.has(b.dataset.kind + 's', id) && isNew(id)) { seen()[id] = 1; SAVE.persist(); }
       feel('light', 'tap'); draw();
     },
     equip(id, b) {
       if (!SAVE.toggleLoadout(id)) { b.textContent = 'SLOTS FULL'; return nope(b); }
       seen()[id] = 1; feel('medium', 'hack'); draw();
     },
-    gun(id) { SAVE.pickGun(id); seen()[id] = 1; feel('medium', 'hack'); draw(); },
-    buygun(id, b) {
-      if (!SAVE.buyGun(id)) { again(cur.querySelector('.wallet'), 'nope'); return nope(b); }
-      SAVE.pickGun(id); seen()[id] = 1; SAVE.persist(); feel('success', 'buy'); draw(); again(cur.querySelector('.sheet'), 'quake2'); burst(cur, 24);
+    unlock(id, b) {
+      const kind = b.dataset.kind;
+      if (!SAVE.unlock(kind, id)) { again(cur.querySelector('.wallet'), 'nope'); return nope(b); }
+      seen()[id] = 1; SAVE.persist(); feel('success', 'buy'); draw(); again(cur.querySelector('.sheet'), 'quake2'); burst(cur, 24);
+    },
+    rung(id, b) { const kind = b.dataset.kind; sel[kind === 'guns' ? 'gun' : 'hack'] = id; feel('light', 'tap'); show(kind); },
+    reset(_, b) {
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'SURE? THIS DELETES EVERYTHING'; b.classList.remove('off'); return feel('medium', 'deny'); }
+      const keep = { sound: s.sound, music: s.music, tips: s.tips }; SAVE.reset(); Object.assign(s, keep); SAVE.persist(); shown = 0; token = null; sel = { hack: 'aimbot', gun: 'glock', round: 0 }; feel('heavy', 'door'); show('home');
     },
     up(id, b) {
       if (!SAVE.buyUpgrade(id)) { again(cur.querySelector('.wallet'), 'nope'); return nope(b); }
