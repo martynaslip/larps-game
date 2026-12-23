@@ -289,7 +289,7 @@ const DATA = {
     bass808:  { name: '808 CANNON', lvl: 29, price: 6000,       rarity: 2, kind: 'shock',   dmg: 70, rate: 1.1, spread: 0,   pellets: 1, speed: 260, ammo: 30,  desc: "Bass so loud it is a weapon." },
   },
   // Killstreak without taking a hit. Carries over between rooms, resets on damage. One nuke held at a time.
-  nuke: { name: 'NUKE', streak: 25, countdown: 5, bossDamage: .4, cash: 150, desc: '25 kills without getting hit.' },
+  nuke: { name: 'NUKE', streak: 100, max: 1, countdown: 5, bossDamage: .25, cash: 80, desc: '100 kills without getting hit. One per square.' },
   // Every in-run level offers three of these. They stack and are gone when the run ends.
   perkXp: { first: 6, step: 4 }, // kills for the first level, extra kills for each one after
   perks: {
@@ -332,25 +332,25 @@ const DATA = {
     paparazzi: { name: 'PAPARAZZI', hp: 34, speed: 70, dmg: 1, r: 13, xp: 7, coins: 5, ai: 'dash' },
     plant:  { name: 'INDUSTRY PLANT', hp: 60, speed: 0, dmg: 1, r: 15, xp: 9, coins: 7, ai: 'turret' },
   },
-  // One square on the map is one run of about 3 minutes: these rooms, in this order. The 11th square is the boss.
+  // One square on the map is one run of 5 rounds, in this order. `npc` is a shop stop between rounds and does not count. The 11th square ends with the boss.
   rooms: [
-    ['wave', 'wave', 'chest'],
-    ['wave', 'npc', 'wave', 'chest'],
-    ['wave', 'cheat', 'chest'],
-    ['wave', 'wave', 'npc', 'wave'],
-    ['wave', 'chest', 'wave', 'wave'],
-    ['wave', 'npc', 'cheat', 'chest'],
-    ['wave', 'wave', 'chest', 'wave'],
-    ['wave', 'cheat', 'npc', 'wave'],
-    ['wave', 'chest', 'wave', 'wave'],
-    ['wave', 'npc', 'wave', 'wave', 'chest'],
-    ['wave', 'chest', 'npc', 'boss'],
+    ['wave', 'wave', 'wave', 'wave', 'chest'],
+    ['wave', 'wave', 'npc', 'wave', 'wave', 'chest'],
+    ['wave', 'wave', 'cheat', 'wave', 'chest'],
+    ['wave', 'wave', 'chest', 'npc', 'wave', 'wave'],
+    ['wave', 'chest', 'wave', 'wave', 'chest'],
+    ['wave', 'wave', 'npc', 'cheat', 'wave', 'chest'],
+    ['wave', 'wave', 'chest', 'wave', 'wave'],
+    ['wave', 'cheat', 'wave', 'npc', 'wave', 'chest'],
+    ['wave', 'wave', 'chest', 'wave', 'wave'],
+    ['wave', 'chest', 'wave', 'npc', 'wave', 'wave'],
+    ['wave', 'wave', 'chest', 'wave', 'npc', 'boss'],
   ],
   // Mob level of a square. Below it, every missing level makes mobs tougher and faster. From `double` missing levels their hits count twice.
   mobLevel: (stage, round) => 1 + stage * 4 + Math.floor(round * .4),
   under: { hp: .28, speed: .05, double: 3 },
   levelDmg: .03,                                // damage per player level
-  bossHp: 2.3,
+  bossHp: 1.75,
   // Two currencies. CASH drops inside a round, pays the shops in there and is gone afterwards. COINS are paid after the round, for guns and upgrades.
   // Cash you did not spend is worth something, but spending it on the run is usually the better deal.
   startCash: 40, drop: .24, cashPerCoin: 4, tryPay: .3,   // tryPay: share of the round pay for a lost run, times how far you got
@@ -382,7 +382,7 @@ const DATA = {
       rounds: ["ATL", "FIVE FIVE FIVE", "LIFESTYLE", "SNOT OR NOT", "TWO MAN MOB", "NOTTY WORLD", "5TH AMNDT", "MOSH CALL", "I5U5WE5", "OPIUM GANG"] },
     { id: 'ken',    boss: 'KEN CARSON',     place: 'THE MOSH PIT',    hard: 4, hp: 10500, cheat: 'swarm',   mobs: ['stan', 'mod', 'paparazzi', 'plant'], attacks: ['xburst', 'teleport', 'moshpit', 'spiral'], line: 'MORE CHAOS',
       rounds: ["YALE", "SS", "TEEN X", "ROCK N ROLL", "PROJECT X", "OVERSEAS", "JENNIFER'S BODY", "X", "FIGHTING MY DEMONS", "A GREAT CHAOS"] },
-    { id: 'carti',  boss: 'CARTI',          place: 'THE CASTLE',      hard: 5, hp: 18000, cheat: 'laser',   mobs: ['stan', 'mod', 'leaker', 'plant'], attacks: ['bats', 'lunge', 'scream', 'clones', 'hisgodmode'], phases: 3, line: 'HE CHEATS TOO',
+    { id: 'carti',  boss: 'CARTI',          place: 'THE CASTLE',      hard: 5, hp: 24000, cheat: 'laser',   mobs: ['stan', 'mod', 'leaker', 'plant'], attacks: ['bats', 'lunge', 'scream', 'clones', 'hisgodmode'], phases: 3, line: 'HE CHEATS TOO',
       rounds: ["MAGNOLIA", "SKY", "DIE LIT", "ROCKSTAR MADE", "STOP BREATHING", "NEW TANK", "VAMP ANTHEM", "EVIL J0RDAN", "WHOLE LOTTA RED", "I AM MUSIC"] },
   ],
 
@@ -398,9 +398,9 @@ const DATA = {
   prices: { gun: [180, 380, 800], hack: [150, 350, 900], ammo: 60, heal: 40, gamble: 100 },
   // Finished by playing the next rooms of the same run. reward: gun | hack | key | heart, r = minimum rarity
   quests: {
-    nohit:     { text: 'Clear a room without getting hit', goal: 1,  reward: { hack: 0 } },
-    speedrun:  { text: 'Clear a room in 25 seconds',       goal: 1,  reward: { gun: 0 } },
-    clean:     { text: 'Clear a room without cheating',    goal: 1,  reward: { keys: 2 } },
+    nohit:     { text: 'Clear a round without getting hit', goal: 1,  reward: { hack: 0 } },
+    speedrun:  { text: 'Clear a round in 25 seconds',       goal: 1,  reward: { gun: 0 } },
+    clean:     { text: 'Clear a round without cheating',    goal: 1,  reward: { keys: 2 } },
     usb:       { text: 'Bring me 3 leaked USB sticks',     goal: 3,  reward: { hack: 0 } },
     gunkills:  { text: 'Get 15 kills with a real gun',     goal: 15, reward: { gun: 0 } },
     multikill: { text: 'Kill 4 mobs in 3 seconds',         goal: 1,  reward: { cash: 200 } },
@@ -416,7 +416,7 @@ const DATA = {
     crowd: { name: 'SOLD OUT',     lvl: 12, weight: 3, desc: 'WAY MORE MOBS, COINS X3' },
     album: { name: 'LEAKED ALBUM', lvl: 18, weight: 1, desc: '5 COPIES OF YOUR BEST HACKS' },
   } },
-  xp: { first: 390, base: 2200, step: 265, scale: .25, coins: 40, keyEvery: 2 }, // level up pays coins, and a key every 2nd level
+  xp: { first: 420, base: 2500, step: 310, scale: .25, coins: 40, keyEvery: 2 }, // level up pays coins, and a key every 2nd level
 };
 if (typeof module !== 'undefined') module.exports = DATA;
 </script>
@@ -1376,7 +1376,7 @@ const GAME = (() => {
     xp(m.viewer ? 1 : m.d.xp);
   }
   function streak() {
-    if (G.nuke || G.nuking !== null || ++G.streak < D.nuke.streak) return;
+    if (G.nuke || G.nuking !== null || G.nukes >= D.nuke.max || ++G.streak < D.nuke.streak) return;
     G.nuke = true; G.streak = 0; banner('NUKE READY', `${D.nuke.streak} KILLS. NOT ONE HIT.`, true); sfx('siren'); buzz('success'); G.flash = .12; shake(.6);
   }
   function xp(n) {
@@ -1790,6 +1790,7 @@ const GAME = (() => {
     [['crate', .2, .15], ['crate', .2, .85], ['speaker', .38, .38], ['speaker', .38, .62], ['crate', .68, .15], ['crate', .68, .85], ['amp', .62, .5]],
   ];
   const last = () => G.stage === D.stages.length - 1, final = () => G.ri === G.rooms.length - 1;
+  const fights = (n = G.rooms.length) => G.rooms.slice(0, n).filter(t => t !== 'npc').length, no = () => fights(G.ri + 1); // round 1 to 5, shops do not count
   function loadRoom() {
     const s = D.stages[G.stage], type = G.rooms[G.ri], [w, h] = { npc: [704, 420], cheat: [832, 500], boss: [832, 500] }[type] || [896, 512];
     R = { type, w, h, obs: [], clear: false, t: 0, hits: 0, cheated: false, wave: 0, waves: [], waveT: .8, open: 0 }; G.room = R; zoom();
@@ -1797,8 +1798,8 @@ const GAME = (() => {
     G.boss = G.near = null; p.x = w / 2; p.y = h - 46; p.vx = p.vy = p.px = p.py = p.roll = 0; p.a = I.a = -PI / 2; p.inv = max(p.inv, .8); p.trail.length = 0;
     if (type === 'wave' || type === 'chest') {
       const flip = rnd() < .5; for (const [k, x, y] of pick(LAYOUTS)) R.obs.push(box(k, x * w, (flip ? 1 - y : y) * h));
-      for (let i = 0; i < (tier() < .25 ? 3 : 4); i++) {
-        const n = 10 + floor(tier() * .7) + i + min(3, G.ri) + (G.event === 'crowd' ? 6 : 0), kinds = s.mobs.slice(0, max(G.stage > 3 ? 3 : G.stage ? 2 : 1, 1 + floor(G.round / 3))), list = [], cap = { leaker: 1, mod: G.stage > 5 ? 2 : 1, plant: 2 };
+      for (let i = 0; i < (no() < 3 || tier() < .15 ? 2 : 3); i++) {
+        const n = 10 + floor(tier() * .7) + i + min(3, no() - 1) + (G.event === 'crowd' ? 6 : 0), kinds = s.mobs.slice(0, max(G.stage > 4 ? 3 : G.stage ? 2 : 1, 1 + floor(G.round / 3))), list = [], cap = { leaker: 1, mod: G.stage > 5 ? 2 : 1, plant: 2 };
         while (list.length < n) { const id = pick(kinds); if (list.filter(m => m === id).length < (cap[id] || 99)) list.push(id); }
         R.waves.push(list);
       }
@@ -1814,7 +1815,7 @@ const GAME = (() => {
     R.clear = true; sfx('door'); if (final()) { const r = SAVE.clearRound(G.stage, G.round); G.bonus = r.bonus; G.first = r.first; G.coins += r.bonus; if (G.event === 'album') for (let i = 0; i < 5; i++) { const a = SAVE.grantHack(SAVE.roll('hacks', 1)); if (i === 4) G.gifts.push(a); } } if (R.type === 'npc') return; // the square counts as soon as the last room is clear
     buzz('success'); clearFoes(); for (const w of G.warns) w.gone = true;
     for (let i = 0; i < 8; i++) bloom(R.w * (.14 + floor(i / 2) * .24), R.h * (i % 2 ? .75 : .25), 230, NEON[i % 6]);
-    if (R.type !== 'boss') banner(final() ? 'ROUND CLEAR' : 'ROOM CLEAR', final() ? 'LEAVE THROUGH THE DOOR' : 'THE DOOR IS OPEN');
+    if (R.type !== 'boss') banner(final() ? 'SQUARE CLEAR' : `ROUND ${no()} CLEAR`, final() ? 'LEAVE THROUGH THE DOOR' : 'THE DOOR IS OPEN');
     if (R.type === 'cheat') R.chest.locked = false;
     if (R.type === 'chest') { R.chest.hidden = false; fx('poof', R.chest.x, R.chest.y, 1.6); if (rnd() < .35) drop('key', R.w / 2, 170); }
     if (R.type === 'boss' && last()) { G.state = 'won'; G.endT = 4.5; for (let i = 0; i < 6; i++) coins(60, rnd(60, R.w - 60), rnd(100, R.h - 60)); }
@@ -2122,7 +2123,7 @@ const GAME = (() => {
       for (let d = 34 + G.rt * 70 % 38; d < l - 26; d += 38) arrow(p.x + dx / l * d, p.y + dy / l * d, a, 8, c);
     }
     spr(R.open > .5 ? 'door_open' : 'door_closed', x, -28);
-    if (R.clear && G.state !== 'won') tag(final() ? 'FINISH' : 'NEXT ROOM', x, 22 - abs(sin(G.rt * 5)) * 5, 17, RED, PAPER, 18); else if (!R.clear && !R.pay && !R.viewers && p.y < 150) tag('LOCKED', x, 14, 13, INK, PAPER, 18);
+    if (R.clear && G.state !== 'won') tag(final() ? 'FINISH' : G.rooms[G.ri + 1] === 'npc' ? 'SHOP' : `ROUND ${no() + 1}`, x, 22 - abs(sin(G.rt * 5)) * 5, 17, RED, PAPER, 18); else if (!R.clear && !R.pay && !R.viewers && p.y < 150) tag('LOCKED', x, 14, 13, INK, PAPER, 18);
     if (R.pay && !R.clear) { const w = 190, q = min(1, R.pay.n / R.pay.goal), up = R.pay.up > 0; strip(x - w / 2, 8, w, 32, up ? RED : PAPER, 4); g.fillStyle = up ? PAPER : RED; g.fillRect(x - w / 2 + 5, 33, (w - 10) * q, 4); txt(up ? `PRICE UP: $${round(R.pay.goal)}` : `$${floor(R.pay.n)} / $${round(R.pay.goal)}`, x, 21, 16, up ? PAPER : INK); }
     if (R.viewers > 0) tag(`${R.viewers} VIEWERS`, x, 24, 18 + R.pop * 30, R.pop > 0 ? RED : PAPER, R.pop > 0 ? PAPER : INK, 5);
   }
@@ -2233,7 +2234,7 @@ const GAME = (() => {
     strip(x0 + cw + 6, y1, 44, 22, PAPER, 3); spr('key', x0 + cw + 19, y1 + 11, false, .85); txt(S.keys, x0 + cw + 33, y1 + 12, 15, INK, null, 'left');
     const px = right - 19, py = y0 + 19; strip(px - 18, py - 18, 36, 36, PAPER, 6); g.fillStyle = INK; g.fillRect(px - 8, py - 9, 6, 18); g.fillRect(px + 2, py - 9, 6, 18); btn('pause', px, py, 26);
     const bw = min(130, W - 226), bx = px - 28 - bw, hot = G.ban > 0 || G.heat > 75, by = y0 + (G.heat > 75 ? sin(G.rt * 30) * 1.2 : 0); strip(bx, by, bw, 20, INK, 7, PAPER, 3); g.fillStyle = hot ? RED : redDots; g.fillRect(bx + 3, by + 3, (bw - 6) * min(1, G.heat / 100), 14); txt(G.ban > 0 ? `BANNED ${ceil(G.ban)}` : 'BAN METER', bx + bw / 2, by + 11, 12, PAPER, INK);
-    for (let i = 0, n = G.rooms.length; i < n; i++) { const x = bx + bw / 2 + (i - (n - 1) / 2) * 17, y = y0 + 33; g.fillStyle = i === G.ri ? RED : i < G.ri ? PAPER : INK; g.strokeStyle = PAPER; g.lineWidth = 2; if (i === n - 1) star(x, y, 8, 5, -PI / 2); else circle(x, y, i === G.ri ? 5.5 : 4); g.stroke(); g.fill(); }
+    for (let i = 0, n = fights(), at = R.type === 'npc' ? no() - .5 : no() - 1; i < n; i++) { const x = bx + bw / 2 + (i - (n - 1) / 2) * 17, y = y0 + 33; g.fillStyle = i === at ? RED : i < at ? PAPER : INK; g.strokeStyle = PAPER; g.lineWidth = 2; if (i === n - 1) star(x, y, 8, 5, -PI / 2); else circle(x, y, i === at ? 5.5 : 4); g.stroke(); g.fill(); }
     let y = y1 + 32;
     if (G.boss?.some(b => !b.dead)) {
       const s = D.stages[G.stage], l = x0 + 186, y = y0 + 20, one = (bx - (G.nuke && W >= 700 ? 106 : 18) - l) / G.boss.length; txt(s.boss, l + 2, y - 10, 17, PAPER, INK, 'left'); // top middle
@@ -2245,11 +2246,11 @@ const GAME = (() => {
     if (!G.boss?.some(b => !b.dead) && G.state === 'play') { // where am I, and what is left to do
       const l = x0 + 186, r = bx - (G.nuke && W >= 700 ? 106 : 18), x = (l + r) / 2, left = G.mobs.length + G.warns.length, go = R.clear && !(R.chest && !R.chest.open), c = NEON[floor(G.rt * 4) % 6];
       if (R.clear || R.starter && !R.chest.open) { const k = 1 + abs(sin(G.rt * 5)) * .1; tag(go ? final() ? 'DONE! LEAVE' : 'DOOR OPEN' : 'OPEN THE CHEST', x, y0 + 14, 19 * k, c, INK, 16); }
-      else { txt(`ROOM ${G.ri + 1}/${G.rooms.length}`, x, y0 + 7, 13, PAPER, INK); if (R.waves.length) txt(R.wave ? `WAVE ${R.wave}/${R.waves.length}  ${left} LEFT` : 'GET READY', x, y0 + 25, 17, PAPER, INK); }
+      else { txt(`ROUND ${no()}/${fights()}`, x, y0 + 7, 13, PAPER, INK); if (R.waves.length) txt(R.wave ? `WAVE ${R.wave}/${R.waves.length}  ${left} LEFT` : 'GET READY', x, y0 + 25, 17, PAPER, INK); }
     }
     if (G.quest) { const q = G.quest, s = q.done ? 'QUEST DONE: CLEAR THE ROOM' : q.text.toUpperCase() + (q.goal > 1 ? ` ${q.n}/${q.goal}` : ''), z = 13 + q.pop * 8; strip(x0, y, width(s, z) + 16, 21, q.done ? RED : PAPER, 9); txt(s, x0 + 8, y + 12, z, q.done ? PAPER : INK, null, 'left'); y += 28; }
     if (R.cheat && !R.clear) { const own = R.needs.filter(has), s = own.length ? 'USE ' + own.map(id => D.hacks[id].name).join(' OR ') : S.keys ? 'OPEN THE CHEST' : 'TAKE THE KEY OFF THE LEAKER'; strip(x0, y, width(s, 14) + 16, 23, RED, 12, PAPER); txt(s, x0 + 8, y + 12, 14, PAPER, null, 'left'); y += 28; }
-    if (G.streak > 4) { const q = G.streak / D.nuke.streak, w = 112; strip(x0, y, w, 21, INK, 13, PAPER); g.fillStyle = RED; g.fillRect(x0 + 3, y + 3, (w - 6) * q, 15); txt(`STREAK ${G.streak}/${D.nuke.streak}`, x0 + w / 2, y + 12, 13); }
+    if (G.streak > 14) { const q = G.streak / D.nuke.streak, w = 112; strip(x0, y, w, 21, INK, 13, PAPER); g.fillStyle = RED; g.fillRect(x0 + 3, y + 3, (w - 6) * q, 15); txt(`STREAK ${G.streak}/${D.nuke.streak}`, x0 + w / 2, y + 12, 13); }
     if (G.combo > 2) { const k = 1 + G.comboPop * 2; g.save(); g.translate(bx + bw / 2, y0 + 84); g.rotate(-.12); txt('x' + G.combo, 0, 0, 30 * k, G.combo > 9 ? NEON[floor(G.combo / 5) % 6] : PAPER, INK); g.restore(); }
     if (G.hype > 1) { const w = 84, x = bx + bw / 2 - w / 2, y = y0 + 46, c = turnt() ? NEON[floor(G.rt * 12) % 6] : NEON[min(5, floor(G.hype / 17))]; strip(x, y, w, 17, INK, 31, PAPER, 3); g.fillStyle = c; g.fillRect(x + 3, y + 3, (w - 6) * (turnt() ? G.turnt / D.hype.turnt : G.hype / 100), 11); txt(turnt() ? 'TURNT' : 'HYPE', x + w / 2, y + 9.5, 12, PAPER, INK); }
     { const q = min(1, G.pxp / (D.perkXp.first + D.perkXp.step * G.lv)); g.fillStyle = INK; g.fillRect(0, H - 7, W, 7); g.fillStyle = NEON[G.lv % 6]; g.fillRect(0, H - 5, W * q, 5); }
@@ -2325,7 +2326,7 @@ const GAME = (() => {
     const w = G.wipe, end = w.label ? 1.35 : .7, b = max(0, (w.t - end + .3) / .3), top = H * (1 - min(1, w.t / .28)) - 30, bottom = H + 30 - b * (H + 60);
     const sheet = (d, fill) => { g.fillStyle = fill; g.beginPath(); for (let i = 0; i <= 20; i++) g.lineTo(W * i / 20, top - d + sin(i * 12.9) * 13); for (let i = 20; i >= 0; i--) g.lineTo(W * i / 20, bottom + d + sin(i * 9.1) * 13); g.fill(); };
     sheet(12, INK); sheet(0, PAPER); if (!w.label || w.t < .2 || b > .5) return;
-    const s = min(70, (W - 50) / width(w.label, 100) * 100); txt(w.label, W / 2, H / 2, s, INK); tag(G.round < 10 ? `ROUND ${G.round + 1}` : 'BOSS', W / 2, H / 2 - s, 22, RED, PAPER, 3, -.04);
+    const s = min(70, (W - 50) / width(w.label, 100) * 100); txt(w.label, W / 2, H / 2, s, INK); tag(G.round < 10 ? `SQUARE ${G.round + 1}` : 'BOSS', W / 2, H / 2 - s, 22, RED, PAPER, 3, -.04);
   }
 
   // ---------- input ----------
@@ -2521,7 +2522,7 @@ const UI = (() => {
       const open = SAVE.isOpen(at, n), pay = SAVE.roundPay(at, n), ev = DATA.events.list[SAVE.eventAt(at, n)], tough = Math.round(SAVE.tougher(at, n));
       const sq = (name, i) => {
         const clear = SAVE.isClear(at, i), shut = !SAVE.isOpen(at, i), lv = DATA.mobLevel(at, i), col = i >> 1, low = i % 4 === 1 || i % 4 === 2;
-        return `<button class="sq torn ${clear ? 'clear' : shut ? 'shut' : 'now'} ${i === n ? 'on' : ''} ${i % 2 ? 'right' : low ? 'up' : 'down'}" style="grid-area:${low ? 2 : 1}/${col + 1}" data-do="square" data-id="${i}" aria-label="round ${i + 1}, ${name}, mob level ${lv}${shut ? ', locked' : clear ? ', clear' : ''}">
+        return `<button class="sq torn ${clear ? 'clear' : shut ? 'shut' : 'now'} ${i === n ? 'on' : ''} ${i % 2 ? 'right' : low ? 'up' : 'down'}" style="grid-area:${low ? 2 : 1}/${col + 1}" data-do="square" data-id="${i}" aria-label="square ${i + 1}, ${name}, mob level ${lv}${shut ? ', locked' : clear ? ', clear' : ''}">
           <span class="no">${i + 1}</span><b>${name}</b>${SAVE.eventAt(at, i) ? `<span class="ev">${DATA.events.list[SAVE.eventAt(at, i)].name}</span>` : ''}<span class="tag ${lv > s.level ? 'red' : ''}">LVL ${lv}</span>${shut ? pic('ui_lock_s', 22, 'lk') : clear ? '<i class="tick">DONE</i>' : ''}</button>`;
       };
       const shutB = !SAVE.isOpen(at, 10), clearB = SAVE.isClear(at, 10);
@@ -2531,8 +2532,8 @@ const UI = (() => {
         <section class="map" aria-label="rounds">${st.rounds.map(sq).join('')}
           <button class="sq torn end ${clearB ? 'clear' : shutB ? 'shut' : 'now'} ${boss ? 'on' : ''}" data-do="square" data-id="10" aria-label="boss, ${st.boss}, level ${DATA.mobLevel(at, 10)}${shutB ? ', locked' : ''}"><span class="shot">${pic('portrait_' + st.id, 118)}</span><span class="tag red">BOSS LVL ${DATA.mobLevel(at, 10)}</span>${shutB ? pic('ui_lock_s', 40, 'lk') : clearB ? '<i class="tick">DONE</i>' : ''}<b>${st.boss}</b></button>
           <i class="me">${pic('hero_idle_0', 54)}</i></section>
-        <section class="go"><div class="info"><h2>${boss ? 'BOSS: ' + st.boss : `ROUND ${n + 1}: ${st.rounds[n]}`}</h2>
-          <p>${!open ? 'CLEAR THE SQUARES BEFORE IT FIRST' : gap <= 0 ? `<span class="tag ok">YOU ARE READY</span> CLEAR IT FOR ${pic('ui_coin', 16)}${num(pay)}` : `<span class="tag red">${gap} LVL${gap > 1 ? 'S' : ''} TOO LOW</span> ${gap >= DATA.under.double ? 'HITS HURT DOUBLE' : 'TOUGHER MOBS'}`}</p>${ev && open ? `<p><span class="ev">${ev.name}</span> ${ev.desc}</p>` : tough && open ? `<p>YOUR GEAR IS GOOD: MOBS +${tough} LVL${tough > 1 ? 'S' : ''}, MORE COINS</p>` : ''}</div>
+        <section class="go"><div class="info"><h2>${boss ? 'BOSS: ' + st.boss : `SQUARE ${n + 1}: ${st.rounds[n]}`}</h2>
+          <p>${!open ? 'CLEAR THE SQUARES BEFORE IT FIRST' : gap <= 0 ? `<span class="tag ok">YOU ARE READY</span> 5 ROUNDS FOR ${pic('ui_coin', 16)}${num(pay)}` : `<span class="tag red">${gap} LVL${gap > 1 ? 'S' : ''} TOO LOW</span> ${gap >= DATA.under.double ? 'HITS HURT DOUBLE' : 'TOUGHER MOBS'}`}</p>${ev && open ? `<p><span class="ev">${ev.name}</span> ${ev.desc}</p>` : tough && open ? `<p>YOUR GEAR IS GOOD: MOBS +${tough} LVL${tough > 1 ? 'S' : ''}, MORE COINS</p>` : ''}</div>
           <button class="btn alt small" data-do="go" data-id="upgrades">UPGRADES${dots.upgrades() ? '<i class="dot" aria-label="new"></i>' : ''}</button><button class="btn alt small" data-do="go" data-id="guns">GUNS${dots.guns() ? '<i class="dot" aria-label="new"></i>' : ''}</button><button class="btn alt small" data-do="go" data-id="hacks">HACKS${dots.hacks() ? '<i class="dot" aria-label="new"></i>' : ''}</button>
           <button class="btn big ${open ? '' : 'off'}" data-do="play">${open ? 'PLAY' : 'LOCKED'}</button></section>`;
     },
@@ -2560,7 +2561,7 @@ const UI = (() => {
       <section class="sheet"><h2>${g.name} ${tag(g.rarity)}</h2><div class="row" style="margin:6px 0 8px">${fit('gunbig_' + id, 130, 74)}<div class="grow">
         ${bar('DAMAGE', Math.sqrt(g.dmg * g.pellets / 130))}${bar('FIRE RATE', Math.sqrt(g.rate / 24))}${bar('ACCURACY', 1 - g.spread * 2.6)}${bar('AMMO', g.ammo === Infinity ? 1 : g.ammo / 500)}</div></div>
         <div class="row"><p class="grow" style="font-size:15px">${g.desc}</p>
-        ${own ? `<span class="tag ok" style="font-size:17px;line-height:26px">${id === 'fingers' ? 'YOU START WITH IT' : 'DROPS IN YOUR ROUNDS'}</span>` : sale ? `<button class="btn ${s.coins < g.price ? 'alt' : ''}" data-do="unlock" data-kind="guns" data-id="${id}" style="min-width:150px">UNLOCK ${coin(g.price, 22)}</button>` : `<span class="tag" style="font-size:18px;line-height:26px">REACH LVL ${g.lvl}</span>`}</div></section>`;
+        ${own ? `<span class="tag ok" style="font-size:17px;line-height:26px">${id === 'fingers' ? 'YOU START WITH IT' : 'DROPS FROM CHESTS'}</span>` : sale ? `<button class="btn ${s.coins < g.price ? 'alt' : ''}" data-do="unlock" data-kind="guns" data-id="${id}" style="min-width:150px">UNLOCK ${coin(g.price, 22)}</button>` : `<span class="tag" style="font-size:18px;line-height:26px">REACH LVL ${g.lvl}</span>`}</div></section>`;
     },
 
     upgrades() {
@@ -2697,7 +2698,7 @@ const UI = (() => {
       const max = DATA.hackMaxLevel, up = !!res.up;
       if (r === 2) { rays.classList.add('spin'); rays.style.transform = 'scale(1)'; } else if (r === 1) rays.style.transform = 'scale(.34)';
       el.insertAdjacentHTML('beforeend', `<i class="pow"></i><div class="won" aria-live="polite"><div class="big">${itemFrame(res.kind, res.id)}<span class="stamp r${r}">${DATA.rarity[r].name}</span></div>
-        <span class="stamp news">${res.loan || res.kind === 'gun' ? 'FOR THIS ROUND' : res.isNew ? 'NEW!' : up ? `LEVEL UP! ${res.level - 1} &gt; ${res.level}` : res.refund ? `MAXED. +${res.refund} COINS` : `COPY ${res.copies}/${res.need} TO LEVEL ${res.level + 1}`}</span>
+        <span class="stamp news">${res.loan || res.kind === 'gun' ? 'FOR THIS SQUARE' : res.isNew ? 'NEW!' : up ? `LEVEL UP! ${res.level - 1} &gt; ${res.level}` : res.refund ? `MAXED. +${res.refund} COINS` : `COPY ${res.copies}/${res.need} TO LEVEL ${res.level + 1}`}</span>
         <h2>${it.name}</h2>${up ? pips(res.level, max, res.level - 1) : ''}<p>${it.desc}</p>${res.cash ? `<p class="coins">+${cashTag(res.cash)}</p>` : ''}${res.coins ? `<p class="coins">${pic('ui_coin', 22)}+<span class="plus-coins">0</span></p>` : ''}<button class="btn">NICE</button></div>`);
       feel('medium', 'hit');
       const slam = () => {
@@ -2760,7 +2761,7 @@ const UI = (() => {
     const tog = k => `<button class="btn alt" data-tog="${k}" aria-pressed="${s[k]}">${k.toUpperCase()} ${s[k] ? 'ON' : 'OFF'}</button>`;
     const mine = (typeof GAME !== 'undefined' && Array.isArray(GAME.hacks) ? GAME.hacks.map(h => h.id || h) : s.loadout).filter(id => DATA.hacks[id]);
     const el = over('pause', `${cutout('PAUSED')}<button class="btn big" data-x="resume">RESUME</button><div class="row">${tog('sound')}${tog('music')}</div>
-      <div class="list">${mine.map(id => `<div class="row">${hackFrame(id)}<div class="grow"><h2>${DATA.hacks[id].name}</h2><p>${DATA.hacks[id].desc}</p></div></div>`).join('')}</div><p class="hint">${DATA.nuke.streak} KILLS WITHOUT GETTING HIT = NUKE</p><button class="btn off" data-x="quit">QUIT RUN</button>`, 'paused');
+      <div class="list">${mine.map(id => `<div class="row">${hackFrame(id)}<div class="grow"><h2>${DATA.hacks[id].name}</h2><p>${DATA.hacks[id].desc}</p></div></div>`).join('')}</div><p class="hint">${DATA.nuke.streak} KILLS WITHOUT GETTING HIT = NUKE, ONE PER SQUARE</p><button class="btn off" data-x="quit">QUIT RUN</button>`, 'paused');
     el.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       feel('light', 'tap');
@@ -2784,10 +2785,10 @@ const UI = (() => {
     const loot = unlocked.map(u => typeof u === 'string' ? { kind: DATA.guns[u] ? 'gun' : 'hack', id: u } : u).filter(u => u && (DATA.hacks[u.id] || DATA.guns[u.id]));
     const st = DATA.stages[Math.min(at, DATA.stages.length - 1)], clock = t => `${t / 60 | 0}:${String(Math.round(t % 60)).padStart(2, '0')}`;
     const boss = round === 10, gap = rec - (s.level - ups), poor = !dots.upgrades() && !dots.guns() && !dots.hacks();
-    const el = over('results', `${cutout(!win ? 'BANNED' : boss ? 'BOSS DOWN' : 'ROUND CLEAR')}
+    const el = over('results', `${cutout(!win ? 'BANNED' : boss ? 'BOSS DOWN' : 'CLEARED')}
       <div class="run8" aria-label="${win ? 'cleared' : 'lost'} square ${round + 1} of 11">${range(11, i => `<b class="${i === round ? win ? 'now done' : 'now' : SAVE.isClear(at, i) ? 'full' : ''}">${i === 10 ? pic('skull', 14) : i + 1}</b>`)}</div>
       <p style="text-align:center;font-size:18px">${win ? boss ? at === DATA.stages.length - 1 ? 'YOU CHEATED ALL THE WAY TO THE TOP' : `${st.boss} IS DONE. NEXT: ${DATA.stages[at + 1].boss}` : `${st.rounds[round]} IS YOURS` : gap > 0 ? `MOBS WERE LVL ${rec}. YOU WERE LVL ${s.level - ups}` : boss ? `${st.boss} IS STILL STANDING` : `${st.rounds[round]} BEAT YOU`}</p>
-      <div class="tally torn">${nukes > 0 ? `<div class="nuked">${fit('nuke', 60, 40)}${nukes > 1 ? `${nukes} NUKES` : 'NUKE'} DROPPED</div>` : ''}<div class="line">KILLS<b data-n="kills">0</b></div><div class="line">TIME<b>${clock(time)}</b></div><div class="line">${win ? event && /pay2|crowd/.test(event) ? DATA.events.list[event].name : "ROUND PAY" : "FOR TRYING"}<b>+${num(win ? bonus : tried)}</b></div><div class="line">CASH LEFT ${cashTag(cash)}<b>+${num(banked)}</b></div><div class="line sum">COINS${pic("ui_coin", 24)}<b data-n="coins">0</b></div>
+      <div class="tally torn">${nukes > 0 ? `<div class="nuked">${fit('nuke', 60, 40)}${nukes > 1 ? `${nukes} NUKES` : 'NUKE'} DROPPED</div>` : ''}<div class="line">KILLS<b data-n="kills">0</b></div><div class="line">TIME<b>${clock(time)}</b></div><div class="line">${win ? event && /pay2|crowd/.test(event) ? DATA.events.list[event].name : "SQUARE PAY" : "FOR TRYING"}<b>+${num(win ? bonus : tried)}</b></div><div class="line">CASH LEFT ${cashTag(cash)}<b>+${num(banked)}</b></div><div class="line sum">COINS${pic("ui_coin", 24)}<b data-n="coins">0</b></div>
         <div><div class="row" style="justify-content:space-between;font-size:20px"><span data-lv></span><span>+${num(xp)} XP</span></div><div class="xpbar"><b></b></div></div>
         ${loot.length ? `<p class="fresh">NEW IN THE SHOP</p><div class="loot">${loot.map(u => `<div class="cell">${u.kind === 'gun' ? gunSmall(u.id) : hackFrame(u.id)}${item(u.kind, u.id).name}</div>`).join('')}</div>` : ''}</div>
       ${win || gap <= 0 ? next() : '<p class="next">UPGRADE, OR REPLAY OLD SQUARES FOR LEVELS</p>'}
