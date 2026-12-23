@@ -215,6 +215,23 @@ i { font-style: normal; flex: none }
 .results { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: auto; align-content: center; gap: 8px 22px; padding: calc(var(--st) + 8px) calc(var(--sr) + 18px) 8px calc(var(--sl) + 18px) } .results > * { grid-column: 1; min-width: 0 } .results > .tally { grid-area: 1 / 2 / span 7 / 3; padding: 14px 20px } .results > div[style*=absolute] { grid-area: auto } .results .cut { font-size: 50px } .results .btn.big { min-height: 60px; font-size: 34px } .tally .line { font-size: 21px } .tally .line b { font-size: 28px }
 .tips { display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 18px; padding: 14px calc(var(--sr) + 18px) 14px calc(var(--sl) + 18px) } .tip { flex-direction: column; text-align: center; justify-content: center; min-height: 200px; font-size: 24px } .tips .btn { grid-column: 1 / -1; justify-self: center }
 .bosses { position: relative }
+
+/* ---------- the map ---------- */
+.screen[data-name=map] .head { padding-bottom: 0; gap: 6px } .arrow { width: 40px; height: 44px; color: var(--paper); font-size: 24px; flex: none } .arrow.off { opacity: .2 }
+.where { color: var(--paper); font-size: 14px; line-height: 15px; text-align: center; min-width: 150px } .where b { display: block; font-weight: 400; font-size: 23px; line-height: 23px } .you { margin-left: auto; position: relative } .head .you + .wallet { margin-left: 0 }
+.map { position: relative; flex: 1; min-height: 0; display: grid; grid-template: 1fr 1fr / repeat(5, minmax(0, 1fr)) minmax(120px, 1.35fr); gap: 22px 18px; padding: 14px 14px 16px }
+.sq { color: var(--ink); font-size: 13px; line-height: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 5px; min-width: 0 } .sq b { font-weight: 400; font-size: 17px; line-height: 1.02; overflow-wrap: anywhere } .sq:nth-child(3n)::before { clip-path: var(--t1) } .sq:nth-child(3n+1)::before { clip-path: var(--t2) }
+.sq .no { position: absolute; left: 7px; top: 6px; font-size: 14px } .sq .lk { position: absolute; right: 7px; top: 6px }
+.sq::after { content: ''; position: absolute; z-index: -2; border: 0 dashed var(--paper) } .sq.right::after { left: 100%; top: 50%; width: 18px; border-top-width: 4px } .sq.down::after { top: 100%; left: 50%; height: 22px; border-left-width: 4px } .sq.up::after { bottom: 100%; left: 50%; height: 22px; border-left-width: 4px } .sq.end::after { display: none }
+.sq.clear::before { background: #a8ff1c } .sq.now::before { background: var(--paper) } .sq.shut { color: var(--paper) } .sq.shut::before { background: #3a3636 } .sq.shut::after { opacity: .35 }
+.sq .tick { position: absolute; right: 7px; top: 6px; font-size: 13px; line-height: 14px; color: var(--ink) } .sq.now:not(.on) { animation: boil .9s steps(1) infinite } .sq.on::before { outline: none; box-shadow: none } .sq.on { filter: drop-shadow(0 0 0 var(--red)) drop-shadow(3px 0 0 var(--red)) drop-shadow(-3px 0 0 var(--red)) drop-shadow(0 3px 0 var(--red)) drop-shadow(0 -3px 0 var(--red)); z-index: 1 }
+.sq.end { grid-area: 1 / 6 / 3 / 7; gap: 6px } .sq.end b { font-size: 20px } .sq.end .shot { width: calc(100% - 6px); height: 118px; overflow: hidden; display: flex; justify-content: center; background: var(--ink) } .sq.end .lk { left: 50%; top: 46px; right: auto; translate: -50% } .sq.end.shut .shot { opacity: .45 }
+.me { position: absolute; z-index: 3; translate: -50% -55%; pointer-events: none; transition: left .55s ease-in-out, top .55s ease-in-out } .me.hop { animation: hop .28s 2 } @keyframes hop { 50% { transform: translateY(-16px) } }
+.go { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 12px calc(var(--sb) + 4px) 16px; position: relative; isolation: isolate } .go::before { content: ''; position: absolute; inset: 0 -60px; z-index: -3; background: var(--paper); clip-path: var(--tt) }
+.go .info { flex: 1; min-width: 0 } .go h2 { font-weight: 400; font-size: 22px; line-height: 1.05 } .go p { font-size: 15px; line-height: 21px; white-space: nowrap } .go p i { vertical-align: -3px } .tag.ok { background: #a8ff1c; color: var(--ink) } .go .btn::before { background: none } .go .small { font-size: 17px; padding: 4px 9px } .go .big { min-width: 118px; min-height: 58px; font-size: 32px }
+.run8 b { width: 28px } .run8 b.done { background: #a8ff1c; color: var(--ink) } .results .cut { font-size: 40px } .tally .line small { font-size: 14px; margin: 0 auto 0 10px }
+.cash { background: #a8ff1c; color: var(--ink); padding: 0 6px; font-size: .95em } .tally .line .cash { font-size: 16px; margin: 0 auto 0 8px } .tally .line { font-size: 19px } .tally .line b { font-size: 24px } .tally .line.sum { font-size: 26px; border-bottom: 0 } .tally .line.sum b { font-size: 36px } .tally .line.sum i { margin: 0 auto 0 8px }
+.sq.end b { font-size: 17px; letter-spacing: 0; overflow-wrap: normal }
 </style>
 </head>
 <body>
@@ -237,7 +254,7 @@ const DATA = {
     spinbot:   { name: 'SPINBOT',     rarity: 1, dur: 6,  heat: 30, desc: 'Spin and shoot everywhere at once.' },
     noclip:    { name: 'NOCLIP',      rarity: 1, dur: 6,  heat: 30, desc: 'Walk through walls, mobs and bullets.' },
     lagswitch: { name: 'LAG SWITCH',  rarity: 1, dur: 4,  heat: 35, desc: 'Everyone freezes except you.' },
-    money:     { name: 'MONEY BAG',   rarity: 1, dur: 10, heat: 15, desc: 'Mobs burst into money bags. Coins x5.' },
+    money:     { name: 'MONEY BAG',   rarity: 1, dur: 10, heat: 15, desc: 'Mobs burst into money bags. Cash x5.' },
     dupe:      { name: 'DUPE GLITCH', rarity: 1, dur: 10, heat: 20, desc: 'Every pickup counts twice.' },
     bighead:   { name: 'BIG HEAD',    rarity: 1, dur: 10, heat: 15, desc: 'Huge heads. Every hit is a crit.' },
     aimclone:  { name: 'MULTI-ACC',   rarity: 1, dur: 8,  heat: 25, desc: 'Two alt accounts fight next to you.' },
@@ -262,15 +279,15 @@ const DATA = {
     drum:     { name: 'STREET SWEEPER',      rarity: 1, kind: 'bullet',  dmg: 9,  rate: 4,   spread: .3,  pellets: 6, speed: 440, ammo: 70,  price: 2000, knock: 120, desc: "Drum on it. Sweeps the block." },
     flamer:   { name: 'FIRE SPITTER',     rarity: 1, kind: 'spray',   dmg: 6,  rate: 22,  spread: .28, pellets: 1, speed: 260, ammo: 400, price: 2200, desc: "A gold mic that really spits fire." },
     tshirt:   { name: 'MERCH CANNON',     rarity: 1, kind: 'grenade', dmg: 38, rate: 2.6, spread: .12, pellets: 1, speed: 340, ammo: 45,  price: 1600, blast: 40, knock: 260, desc: "Tour tees at 200 mph." },
-    moneygun: { name: 'RACK SPREADER',        rarity: 1, kind: 'bullet',  dmg: 24, rate: 9,   spread: .1,  pellets: 1, speed: 460, ammo: Infinity, coinPerShot: 1, price: 2500, desc: "Shoots your own money. Flex." },
+    moneygun: { name: 'RACK SPREADER',        rarity: 1, kind: 'bullet',  dmg: 24, rate: 9,   spread: .1,  pellets: 1, speed: 460, ammo: Infinity, coinPerShot: 1, price: 2500, desc: "Shoots your cash. $1 a bullet." },
     minigun:  { name: 'DIAMOND CHOPPA',          rarity: 2, kind: 'bullet',  dmg: 11, rate: 24,  spread: .18, pellets: 1, speed: 520, ammo: 500, price: 4500, slow: .7, desc: "Costs more than the video shoot." },
     rocket:   { name: 'TRUCK LAUNCHER',  rarity: 2, kind: 'rocket',  dmg: 130, rate: .9, spread: 0,   pellets: 1, speed: 360, ammo: 18,  price: 5000, blast: 85, desc: "Yes, it launches trucks." },
     bass808:  { name: '808 CANNON',       rarity: 2, kind: 'shock',   dmg: 70, rate: 1.1, spread: 0,   pellets: 1, speed: 260, ammo: 30,  price: 6000, desc: "Bass so loud it is a weapon." },
   },
   // Killstreak without taking a hit. Carries over between rooms, resets on damage. One nuke held at a time.
-  nuke: { name: 'NUKE', streak: 25, countdown: 5, bossDamage: .4, coins: 150, desc: '25 kills without getting hit.' },
+  nuke: { name: 'NUKE', streak: 25, countdown: 5, bossDamage: .4, cash: 150, desc: '25 kills without getting hit.' },
   // Every in-run level offers three of these. They stack and are gone when the run ends.
-  perkXp: { first: 6, step: 3 }, // kills for the first level, extra kills for each one after
+  perkXp: { first: 6, step: 4 }, // kills for the first level, extra kills for each one after
   perks: {
     double:  { name: 'DOUBLE TAP',      max: 3, icon: 'hack_rapidfire', desc: '+1 bullet every shot' },
     bounce:  { name: 'RICOCHET',        max: 4, icon: 'reticle',        desc: 'Bullets jump to one more mob' },
@@ -284,7 +301,7 @@ const DATA = {
     heart:   { name: 'STREAMS PAY OFF', max: 4, icon: 'up_hp',          desc: '+1 max heart, heal 3' },
     leech:   { name: 'FAN LOVE',        max: 3, icon: 'hack_godmode',   desc: 'Kills give hearts back' },
     back:    { name: 'WATCH YOUR BACK', max: 1, icon: 'gunbig_uzi',     desc: 'Also shoots behind you' },
-    coins:   { name: 'ROYALTIES',       max: 4, icon: 'hack_money',     desc: '+30% coins' },
+    cash:    { name: 'ROYALTIES',       max: 4, icon: 'hack_money',     desc: '+30% cash' },
   },
   // Kills fill HYPE and bring colour into the world. Full bar = TURNT for `turnt` seconds.
   hype: { kill: 5, viewer: 1.5, decay: 6, hold: 1.6, hurt: 35, turnt: 7, after: 35 },
@@ -311,7 +328,30 @@ const DATA = {
     paparazzi: { name: 'PAPARAZZI', hp: 34, speed: 70, dmg: 1, r: 13, xp: 7, coins: 5, ai: 'dash' },
     plant:  { name: 'INDUSTRY PLANT', hp: 60, speed: 0, dmg: 1, r: 15, xp: 9, coins: 7, ai: 'turret' },
   },
-  stageScale: { hp: .28, coins: .22 },       // per stage index, additive
+  // One square on the map is one run of about 3 minutes: these rooms, in this order. The 11th square is the boss.
+  rooms: [
+    ['wave', 'wave', 'chest'],
+    ['wave', 'npc', 'wave', 'chest'],
+    ['wave', 'cheat', 'chest'],
+    ['wave', 'wave', 'npc', 'wave'],
+    ['wave', 'chest', 'wave', 'wave'],
+    ['wave', 'npc', 'cheat', 'chest'],
+    ['wave', 'wave', 'chest', 'wave'],
+    ['wave', 'cheat', 'npc', 'wave'],
+    ['wave', 'chest', 'wave', 'wave'],
+    ['wave', 'npc', 'wave', 'wave', 'chest'],
+    ['wave', 'chest', 'npc', 'boss'],
+  ],
+  // Mob level of a square. Below it, every missing level makes mobs tougher and faster. From `double` missing levels their hits count twice.
+  mobLevel: (stage, round) => 1 + stage * 4 + Math.floor(round * .4),
+  under: { hp: .28, speed: .05, double: 3 },
+  levelDmg: .03,                                // damage per player level
+  bossHp: 2.3,
+  // Two currencies. CASH drops inside a round, pays the shops in there and is gone afterwards. COINS are paid after the round, for guns and upgrades.
+  // Cash you did not spend is worth something, but spending it on the run is usually the better deal.
+  startCash: 40, drop: .24, cashPerCoin: 4, tryPay: .3,   // tryPay: share of the round pay for a lost run, times how far you got
+  roundPay: { base: 160, tier: 70, boss: 3, again: .35 }, // coins for clearing a square, less when you replay it
+  stageScale: { hp: 1.72, late: 1.4, coins: .16, speed: .05, fire: .09 }, // per boss on the map: hp multiplies (`late` from the 4th boss on), the rest adds
 
   // Rooms in every stage: wave, wave (with chest), npc, cheat, boss.
   // cheat = the room you can only pass by cheating; its chest always holds one of `needs`.
@@ -324,14 +364,22 @@ const DATA = {
   },
   // difficulty 1-5 is shown as skulls. attacks are implemented by id in game.js
   stages: [
-    { id: 'max',    boss: 'PLAQUEBOYMAX',   place: 'THE STREAM ROOM', hard: 1, hp: 1700, cheat: 'fast',    mobs: ['stan', 'hater'], attacks: ['chat', 'micdrop', 'summon'], line: 'CHAT, IS HE COOKED?' },
-    { id: 'osama',  boss: 'OSAMASON',       place: 'THE BASEMENT',    hard: 2, hp: 2500, cheat: 'wall',    mobs: ['stan', 'hater', 'leaker'], attacks: ['ring', 'dash', 'spiral'], line: 'TURN IT UP TILL IT CLIPS' },
-    { id: 'esdee',  boss: 'ESDEEKID',       place: 'THE ESTATE',      hard: 2, hp: 3200, cheat: 'swarm',   mobs: ['stan', 'leaker', 'paparazzi'], attacks: ['smoke', 'aimed', 'dash'], line: 'YOU CAN\'T SEE MY FACE' },
-    { id: 'lonely', boss: 'DESTROY LONELY', place: 'THE RUNWAY',      hard: 3, hp: 4500, cheat: 'paywall', mobs: ['hater', 'paparazzi', 'mod'], attacks: ['flash', 'spiral', 'aimed'], line: 'FIT CHECK' },
-    { id: 'hollis', boss: '2HOLLIS',        place: 'THE ICE CAVE',    hard: 3, hp: 6000, cheat: 'laser',   mobs: ['stan', 'paparazzi', 'plant'], attacks: ['shards', 'tiger', 'ring'], line: 'THE TIGER IS HUNGRY' },
-    { id: 'gang',   boss: 'HOMIXIDE GANG',  place: 'THE TRENCHES',    hard: 4, hp: 8000, cheat: 'fast',    mobs: ['mod', 'leaker', 'hater'], attacks: ['crossfire', 'dash', 'ring'], duo: true, line: 'TWO ON ONE, NO REF' },
-    { id: 'ken',    boss: 'KEN CARSON',     place: 'THE MOSH PIT',    hard: 4, hp: 10500, cheat: 'swarm',   mobs: ['stan', 'mod', 'paparazzi', 'plant'], attacks: ['xburst', 'teleport', 'moshpit', 'spiral'], line: 'MORE CHAOS' },
-    { id: 'carti',  boss: 'CARTI',          place: 'THE CASTLE',      hard: 5, hp: 24000, cheat: 'laser',   mobs: ['stan', 'mod', 'leaker', 'plant'], attacks: ['bats', 'lunge', 'scream', 'clones', 'hisgodmode'], phases: 3, line: 'HE CHEATS TOO' },
+    { id: 'max',    boss: 'PLAQUEBOYMAX',   place: 'THE STREAM ROOM', hard: 1, hp: 1700, cheat: 'fast',    mobs: ['stan', 'hater'], attacks: ['chat', 'micdrop', 'summon'], line: 'CHAT, IS HE COOKED?',
+      rounds: ["CHAT", "MODS ONLY", "FACECAM", "SONG WARS", "SUB GOAL", "THE BOOTH", "DONO WALL", "CLIP FARM", "RAID", "GO LIVE"] },
+    { id: 'osama',  boss: 'OSAMASON',       place: 'THE BASEMENT',    hard: 2, hp: 2500, cheat: 'wall',    mobs: ['stan', 'hater', 'leaker'], attacks: ['ring', 'dash', 'spiral'], line: 'TURN IT UP TILL IT CLIPS',
+      rounds: ["TROOPS", "CTS-V", "NEW TUNE", "FLEX MUSIX", "SNIPPET SZN", "ROUND OF APPLAUSE", "OSAMA SEASON", "CLIPPED 808", "PSYKOTIC", "JUMP OUT"] },
+    { id: 'esdee',  boss: 'ESDEEKID',       place: 'THE ESTATE',      hard: 2, hp: 3200, cheat: 'swarm',   mobs: ['stan', 'leaker', 'paparazzi'], attacks: ['smoke', 'aimed', 'dash'], line: 'YOU CAN\'T SEE MY FACE',
+      rounds: ["LIVERPOOL", "ROTTWEILER", "4 RAWS", "PALACES", "MIST", "LV SANDALS", "PHANTOM", "CENTURY", "PANIC", "REBEL"] },
+    { id: 'lonely', boss: 'DESTROY LONELY', place: 'THE RUNWAY',      hard: 3, hp: 4500, cheat: 'paywall', mobs: ['hater', 'paparazzi', 'mod'], attacks: ['flash', 'spiral', 'aimed'], line: 'FIT CHECK',
+      rounds: ["BANE", "ONYX", "PASSENGER", "HOW U FEEL", "VTMNTSCOAT", "NO STYLIST", "JETLGGD", "TURNIN UP", "IF LOOKS COULD KILL", "LOVE LASTS FOREVER"] },
+    { id: 'hollis', boss: '2HOLLIS',        place: 'THE ICE CAVE',    hard: 3, hp: 6000, cheat: 'laser',   mobs: ['stan', 'paparazzi', 'plant'], attacks: ['shards', 'tiger', 'ring'], line: 'THE TIGER IS HUNGRY',
+      rounds: ["JEANS", "GOLD", "BOY", "CRUSH", "POSTER BOY", "TRAUMA", "FLASH", "AFRAID", "STAR", "WHITE TIGER"] },
+    { id: 'gang',   boss: 'HOMIXIDE GANG',  place: 'THE TRENCHES',    hard: 4, hp: 8000, cheat: 'fast',    mobs: ['hater', 'mod', 'leaker'], attacks: ['crossfire', 'dash', 'ring'], duo: true, line: 'TWO ON ONE, NO REF',
+      rounds: ["ATL", "FIVE FIVE FIVE", "LIFESTYLE", "SNOT OR NOT", "TWO MAN MOB", "NOTTY WORLD", "5TH AMNDT", "MOSH CALL", "I5U5WE5", "OPIUM GANG"] },
+    { id: 'ken',    boss: 'KEN CARSON',     place: 'THE MOSH PIT',    hard: 4, hp: 10500, cheat: 'swarm',   mobs: ['stan', 'mod', 'paparazzi', 'plant'], attacks: ['xburst', 'teleport', 'moshpit', 'spiral'], line: 'MORE CHAOS',
+      rounds: ["YALE", "SS", "TEEN X", "ROCK N ROLL", "PROJECT X", "OVERSEAS", "JENNIFER'S BODY", "X", "FIGHTING MY DEMONS", "A GREAT CHAOS"] },
+    { id: 'carti',  boss: 'CARTI',          place: 'THE CASTLE',      hard: 5, hp: 24000, cheat: 'laser',   mobs: ['stan', 'mod', 'leaker', 'plant'], attacks: ['bats', 'lunge', 'scream', 'clones', 'hisgodmode'], phases: 3, line: 'HE CHEATS TOO',
+      rounds: ["MAGNOLIA", "SKY", "DIE LIT", "ROCKSTAR MADE", "STOP BREATHING", "NEW TANK", "VAMP ANTHEM", "EVIL J0RDAN", "WHOLE LOTTA RED", "I AM MUSIC"] },
   ],
 
   // Two NPCs wait in every npc room. offer: what they sell. quests: ids they can hand out.
@@ -341,7 +389,7 @@ const DATA = {
     manager:  { name: 'THE MANAGER',    offer: null,    quests: ['nohit', 'speedrun', 'clean'], line: 'Sign here. Do not read it.' },
     producer: { name: 'THE PRODUCER',   offer: 'ammo',  mult: 1,  quests: ['gunkills', 'multikill'], line: 'I need 15 ad-libs by midnight.' },
     scalper:  { name: 'TICKET BOT',     offer: 'gamble', mult: 1, quests: [], line: 'BEEP. FINAL SALE. BEEP.' },
-    medic:    { name: 'TOUR NURSE',     offer: 'heal',  mult: 1,  quests: [], line: 'You look terrible. 40 coins.' },
+    medic:    { name: 'TOUR NURSE',     offer: 'heal',  mult: 1,  quests: [], line: 'You look terrible. Cash only.' },
   },
   prices: { gun: [180, 380, 800], hack: [150, 350, 900], ammo: 60, heal: 40, gamble: 100 },
   // Finished by playing the next rooms of the same run. reward: gun | hack | key | heart, r = minimum rarity
@@ -351,11 +399,11 @@ const DATA = {
     clean:     { text: 'Clear a room without cheating',    goal: 1,  reward: { keys: 2 } },
     usb:       { text: 'Bring me 3 leaked USB sticks',     goal: 3,  reward: { hack: 1 } },
     gunkills:  { text: 'Get 15 kills with a real gun',     goal: 15, reward: { gun: 1 } },
-    multikill: { text: 'Kill 4 mobs in 3 seconds',         goal: 1,  reward: { coins: 300 } },
+    multikill: { text: 'Kill 4 mobs in 3 seconds',         goal: 1,  reward: { cash: 200 } },
   },
 
   chest: { homeKeys: 3, coins: [25, 60], gunChance: .3 }, // else a hack
-  xp: { base: 40, growth: 1.22, coins: 40, keyEvery: 2 }, // level up pays coins, and a key every 2nd level
+  xp: { first: 320, base: 1900, step: 170, scale: .25, coins: 40, keyEvery: 2 }, // level up pays coins, and a key every 2nd level
 };
 if (typeof module !== 'undefined') module.exports = DATA;
 </script>
@@ -363,7 +411,7 @@ if (typeof module !== 'undefined') module.exports = DATA;
 const SAVE = (() => {
   const D = typeof DATA !== 'undefined' ? DATA : require('./data.js');
   const KEY = 'larps.save';
-  const fresh = () => ({ v: 1, coins: 0, keys: 1, xp: 0, level: 1, up: {}, hacks: { aimbot: 1 }, loadout: ['aimbot'], guns: ['fingers'], gun: 'fingers', stage: 0, beaten: 0, best: {}, runs: 0, kills: 0, sound: true, music: true });
+  const fresh = () => ({ v: 1, coins: 0, keys: 1, xp: 0, level: 1, up: {}, hacks: { aimbot: 1 }, loadout: ['aimbot'], guns: ['fingers'], gun: 'fingers', stage: 0, beaten: 0, round: 0, best: {}, runs: 0, kills: 0, sound: true, music: true });
   // iOS injects window.__SAVE__ from UserDefaults; the browser uses localStorage.
   const read = () => { try { return JSON.parse((typeof window !== 'undefined' && window.__SAVE__) || localStorage.getItem(KEY)) } catch { return null } };
   const s = { ...fresh(), ...read() };
@@ -381,7 +429,7 @@ const SAVE = (() => {
     buyUpgrade(id) { const c = api.upgradeCost(id); if (c === null || s.coins < c) return false; s.coins -= c; s.up[id] = lvl(id) + 1; persist(); return true; },
     stats() {
       const k = id => lvl(id) * D.upgrades[id].step;
-      return { hp: D.hero.hp + k('hp'), dmg: 1 + k('dmg'), rate: 1 + k('rate'), speed: 1 + k('speed'), ammo: 1 + k('ammo'), battery: 1 + k('battery'), luck: k('luck'), slots: D.baseSlots + k('slots') };
+      return { hp: D.hero.hp + k('hp'), dmg: 1 + k('dmg') + D.levelDmg * (s.level - 1), rate: 1 + k('rate'), speed: 1 + k('speed'), ammo: 1 + k('ammo'), battery: 1 + k('battery'), luck: k('luck'), slots: D.baseSlots + k('slots') };
     },
     hackDur: id => (D.hacks[id].dur || 0) * api.stats().battery * (1 + D.hackLevelDur * ((s.hacks[id] || 1) - 1)),
     rollRarity(min = 0, rng = Math.random) {
@@ -411,12 +459,12 @@ const SAVE = (() => {
     buyGun(id) { const c = D.guns[id].price; if (s.guns.includes(id) || s.coins < c) return false; s.coins -= c; api.grantGun(id); return true; },
     pickGun(id) { if (!s.guns.includes(id)) return false; s.gun = id; persist(); return true; },
     // What a chest holds. needs = list of hack ids that must drop (cheat rooms).
-    openChest({ needs, min = 0 } = {}, rng = Math.random) {
+    openChest({ needs, min = 0, cash = 0 } = {}, rng = Math.random) {
       const [a, b] = D.chest.coins, coins = Math.round(a + rng() * (b - a)) * (1 + (s.level / 10 | 0));
-      s.coins += coins;
-      if (needs) return { ...api.grantHack(needs[Math.floor(rng() * needs.length)]), coins };
-      if (rng() < D.chest.gunChance) return { kind: 'gun', id: api.roll('guns', min, rng), coins };
-      return { ...api.grantHack(api.roll('hacks', min, rng)), coins };
+      const got = cash ? { cash: Math.round(coins * cash) } : { coins }; if (!cash) s.coins += coins; // chests inside a round pay cash
+      if (needs) return { ...api.grantHack(needs[Math.floor(rng() * needs.length)]), ...got };
+      if (rng() < D.chest.gunChance) return { kind: 'gun', id: api.roll('guns', min, rng), ...got };
+      return { ...api.grantHack(api.roll('hacks', min, rng)), ...got };
     },
     openHomeChest(rng) {
       if (s.keys < D.chest.homeKeys) return null;
@@ -424,14 +472,27 @@ const SAVE = (() => {
       const r = api.openChest({}, rng), out = r.kind === 'gun' ? { ...api.grantGun(r.id), coins: r.coins } : r;
       persist(); return out;
     },
-    xpNeed: (level = s.level) => Math.round(D.xp.base * D.xp.growth ** (level - 1)),
+    xpNeed: (level = s.level) => Math.min(D.xp.first * level, D.xp.base + D.xp.step * level),
     addXp(n) {
       let ups = 0; s.xp += n;
       while (s.xp >= api.xpNeed()) { s.xp -= api.xpNeed(); s.level++; ups++; s.coins += D.xp.coins; if (s.level % D.xp.keyEvery === 0) s.keys++; }
       return ups;
     },
     spend(n) { if (s.coins < n) return false; s.coins -= n; persist(); return true; },
-    beatStage(i) { s.beaten = Math.max(s.beaten, i + 1); persist(); },
+    // The map: s.beaten bosses are down, s.round squares of the next one are clear. Square 10 is the boss.
+    isOpen: (stage, r) => stage < s.beaten || stage === s.beaten && r <= s.round,
+    isClear: (stage, r) => stage < s.beaten || stage === s.beaten && r < s.round,
+    roundPay: (stage, r) => Math.round((D.roundPay.base + D.roundPay.tier * (stage + r / 10)) * (r === 10 ? D.roundPay.boss : 1) * (api.isClear(stage, r) ? D.roundPay.again : 1)),
+    // End of a run: leftover cash turns into coins, and a lost run still pays for how far it got.
+    cashOut(cash, tier, done) {
+      const banked = Math.floor(cash / D.cashPerCoin), tried = Math.round((D.roundPay.base + D.roundPay.tier * tier) * D.tryPay * done);
+      s.coins += banked + tried; persist(); return { banked, tried, coins: banked + tried };
+    },
+    clearRound(stage, r) {
+      const first = !api.isClear(stage, r), boss = r === 10, bonus = api.roundPay(stage, r);
+      if (first) { if (boss) { s.beaten = stage + 1; s.round = 0; } else s.round = r + 1; }
+      s.coins += bonus; persist(); return { first, bonus };
+    },
   };
   return api;
 })();
@@ -1004,8 +1065,9 @@ const GAME = (() => {
     const bag = on('money'), n = clamp(ceil(total / (bag ? 12 : 3)), 1, 14);
     for (let i = 0; i < n; i++) drop('coin', x, y, total / n, { base: base / n, bag });
   }
-  const scale = k => 1 + D.stageScale[k] * G.stage;
-  function earn(n) { G.purse += n; const c = floor(G.purse); G.purse -= c; S.coins += c; G.coins += c; }
+  const tier = () => G.stage + G.round / 10, scale = k => k === 'hp' ? D.stageScale.hp ** min(3, tier()) * D.stageScale.late ** max(0, tier() - 3) : 1 + D.stageScale[k] * tier();
+  const under = () => max(0, G.rec - S.level); // levels the player is short for this square
+  function earn(n) { G.purse += n; const c = floor(G.purse); G.purse -= c; G.cash += c; } // CASH lives and dies with the round. COINS (S.coins) are only paid out at the end.
   const fullAmmo = id => round(D.guns[id].ammo * G.st.ammo);
   function giveGun(id, ammo) {
     if (!p.guns.includes(id)) {
@@ -1024,7 +1086,7 @@ const GAME = (() => {
     G.hacks.push({ id, t: 0, dur: SAVE.hackDur(id), pop: .6 });
   }
   // r = a SAVE chest result. It waits in G.gifts so an overlay never opens in the middle of a step.
-  function grant(r) { if (r.isNew) G.unlocked.push({ kind: r.kind, id: r.id }); G.coins += r.coins || 0; G.gifts.push(r); }
+  function grant(r) { if (r.isNew) G.unlocked.push({ kind: r.kind, id: r.id }); G.cash += r.cash || 0; G.gifts.push(r); }
   function openGift() {
     const r = G.gifts.shift(), run = G; paused = true;
     UI.chest(r, () => { if (G !== run) return; if (r.kind === 'gun') giveGun(r.id); else addHack(r.id); GAME.resume(); });
@@ -1065,7 +1127,7 @@ const GAME = (() => {
   }
   function payQuest() {
     const r = G.quest.reward; G.quest = null;
-    if (r.coins) coins(r.coins, p.x, p.y - 30);
+    if (r.cash) coins(r.cash * scale('coins'), p.x, p.y - 30);
     for (let i = 0; i < (r.keys || 0); i++) drop('key', p.x, p.y - 30);
     if (r.gun !== undefined) grant({ kind: 'gun', id: SAVE.roll('guns', r.gun), coins: 0 });
     if (r.hack !== undefined) grant({ ...SAVE.grantHack(SAVE.roll('hacks', r.hack)), coins: 0 });
@@ -1111,24 +1173,25 @@ const GAME = (() => {
     clearFoes(); G.zones.length = 0; R.wave = R.waves.length; cull(G.warns, w => w.id !== 'leaker');
     if (R.viewers) { R.viewers = max(0, R.viewers - 250); R.pop = .4; }
     for (const m of [...G.mobs]) damage(m, m.boss ? m.max * D.nuke.bossDamage : 1e6, false);
-    for (let i = 0; i < 12; i++) drop('coin', p.x, p.y - 40, D.nuke.coins / 12, { bonus: true });
-    G.streak = 0; banner('NUKED', `+${D.nuke.coins} COINS`);
+    for (let i = 0; i < 12; i++) drop('coin', p.x, p.y - 40, D.nuke.cash * scale('coins') / 12, { bonus: true });
+    G.streak = 0; banner('NUKED', `+$${round(D.nuke.cash * scale('coins'))}`);
   }
 
   // ---------- mobs ----------
   const warn = (id, x, y, o, t = .75) => G.warns.push({ id, x, y, o, t, T: t });
   function addMob(id, x, y, o) {
-    const d = D.mobs[id], hp = d.hp * scale('hp') * (o?.hpk || 1);
-    G.mobs.push({ id, d, x, y, r: d.r, hp, max: hp, spd: d.speed * rnd(.9, 1.1), vx: 0, vy: 0, a: 0, face: 1, st: 0, t: 0, cd: rnd(.5, 1.6), anim: rnd(9), flash: 0, stun: 0, burn: 0, seed: rnd(TAU), foot: d.r + 4, spr: id, ...o }); fx('poof', x, y);
+    const d = D.mobs[id], hp = d.hp * scale('hp') * (o?.hpk || 1) * (1 + D.under.hp * under());
+    G.mobs.push({ id, d, x, y, r: d.r, hp, max: hp, spd: d.speed * rnd(.9, 1.1) * (1 + D.stageScale.speed * tier() + min(.25, D.under.speed * under())), vx: 0, vy: 0, a: 0, face: 1, st: 0, t: 0, cd: rnd(.5, 1.6), anim: rnd(9), flash: 0, stun: 0, burn: 0, seed: rnd(TAU), foot: d.r + 4, spr: id, ...o }); fx('poof', x, y);
   }
   const go = (m, a, v, dt) => { m.x += cos(a) * v * dt; m.y += sin(a) * v * dt; m.anim += v * dt * .06; if (abs(cos(a)) > .2) m.face = cos(a) < 0 ? -1 : 1; };
-  const sp = () => .82 + G.stage * .045; // enemy bullets get quicker every stage
+  const eager = () => 1 + D.stageScale.fire * tier() + D.under.speed * under(); // how quickly mobs attack again
+  const sp = () => .82 + tier() * .07; // enemy bullets get quicker every stage
   // st: 0 roam, 1 wind-up (readable), 2 act, 3 recover. m.t is the timer of the current state.
   const AI = {
     chase(m, dt, d, a) {
       if (m.st === 0) {
         const to = m.fast ? a + (d < 130 ? 1.7 : .7) * (m.seed > 2 ? 1 : -1) : a + sin(G.t * 2.4 + m.seed) * .45;
-        go(m, to, m.fast ? 235 : m.viewer ? 70 : m.spd, dt); m.cd -= dt;
+        go(m, to, m.fast ? 235 : m.viewer ? 70 : m.spd, dt); m.cd -= dt * eager();
         if (!m.viewer && m.cd <= 0 && d < (m.fast ? 150 : 78)) { m.st = 1; m.t = m.fast ? .5 : .42; }
       } else if (m.st === 1) { m.face = p.x < m.x ? -1 : 1; if (m.t <= 0) { m.st = 2; m.t = .28; m.a = a; } }
       else if (m.st === 2) { go(m, m.a, m.fast ? 480 : 330, dt); if (m.t <= 0) { m.st = 3; m.t = .5; m.cd = m.fast ? 2.2 : .8; } }
@@ -1136,7 +1199,7 @@ const GAME = (() => {
     },
     shoot(m, dt, d, a) {
       if (m.st === 0) {
-        go(m, d > 230 ? a : d < 130 ? a + PI : a + (m.seed > PI ? 1.6 : -1.6), m.spd, dt); m.cd -= dt;
+        go(m, d > 230 ? a : d < 130 ? a + PI : a + (m.seed > PI ? 1.6 : -1.6), m.spd, dt); m.cd -= dt * eager();
         if (m.cd <= 0 && d < 420) { m.st = 1; m.t = .55; }
       } else if (m.st === 1) {
         m.face = p.x < m.x ? -1 : 1;
@@ -1145,13 +1208,13 @@ const GAME = (() => {
     },
     // grabs coins, then runs. Out of breath every few seconds so you can catch him.
     thief(m, dt, d, a) {
-      m.cd -= dt; m.nag = (m.nag || 0) + dt;
+      m.cd -= dt * eager(); m.nag = (m.nag || 0) + dt;
       if (m.st === 3) { if (m.t <= 0) { m.st = 0; m.cd = 2.3; } return; }
       if (!m.stole) {
         go(m, a + sin(G.t * 5 + m.seed) * .5, m.spd * .9, dt); if (m.nag > 6) m.stole = true;
         if (d < m.r + 14 && !p.inv && !p.roll) {
-          const n = min(S.coins, round(8 * scale('coins'))); S.coins -= n; G.coins -= n; m.loot = n; m.stole = true; m.cd = 2.2;
-          text(n ? `-${n} COINS` : 'BROKE!', p.x, p.y - 44, { size: 16, red: true, dur: 1.1 }); sfx('deny');
+          const n = min(G.cash, round(12 * scale('coins'))); G.cash -= n; m.loot = n; m.stole = true; m.cd = 2.2;
+          text(n ? `-$${n}` : 'BROKE!', p.x, p.y - 44, { size: 16, red: true, dur: 1.1 }); sfx('deny');
         }
         return;
       }
@@ -1166,14 +1229,14 @@ const GAME = (() => {
       else if (m.t <= 0) m.st = 0;
     },
     dash(m, dt, d, a) {
-      m.cd -= dt;
+      m.cd -= dt * eager();
       if (m.st === 0) { go(m, d > 210 ? a : a + (m.seed > PI ? 1.4 : -1.4), m.spd, dt); if (m.cd <= 0 && d < 300) { m.st = 1; m.t = .62; m.a = a; zone({ k: 'l', x: m.x, y: m.y, a, l: 250, w: 26, T: .62, by: m }); } }
       else if (m.st === 1) { m.face = cos(m.a) < 0 ? -1 : 1; if (m.t <= 0) { m.st = 2; m.t = .38; sfx('roll'); } }
       else if (m.st === 2) { go(m, m.a, 640, dt); if (m.t <= 0) { m.st = 3; m.t = .7; m.cd = rnd(1.2, 2.2); if (G.stage > 3) burst(m, 6, m.a, 130, 'e_flash'); } }
       else if (m.t <= 0) m.st = 0;
     },
     turret(m, dt, d) {
-      m.cd -= dt; m.face = p.x < m.x ? -1 : 1;
+      m.cd -= dt * eager(); m.face = p.x < m.x ? -1 : 1;
       if (m.st === 0) { if (m.cd <= 0 && d < 460) { m.st = 1; m.t = .6; } }
       else if (m.st === 1) { if (m.t <= 0) { m.st = 2; m.t = .75; m.cd = 0; m.a = rnd(TAU); } }
       else { if (m.cd <= 0) { m.cd = .25; m.a += .22; burst(m, G.stage > 5 ? 11 : 8, m.a, 135, 'e_dot', { ghost: m.pen }); sfx('shot', .1); } if (m.t <= 0) { m.st = 0; m.cd = rnd(1.5, 2.4); } }
@@ -1261,7 +1324,7 @@ const GAME = (() => {
     if (p.guns[p.gi] !== 'fingers') quest('gunkills');
     G.killT.push(G.t); if (G.killT.length > 4) G.killT.shift(); if (G.killT.length === 4 && G.t - G.killT[0] < 3) quest('multikill');
     if (R.viewers > 0) { if (on('spinbot') || on('rapidfire')) { R.viewers = max(0, R.viewers - 13); R.pop = .2; } else if (rnd() < .4) text('REJOINED', m.x, m.y - 30, { size: 11 }); }
-    const base = m.d.coins * scale('coins') * (m.viewer ? .25 : 1) * (1 + min(G.combo, 20) * .02) * (1 + .3 * perk('coins')) * (1 + G.hype / 100), rich = on('money'), back = (m.loot || 0) * 2;
+    const base = m.d.coins * D.drop * scale('coins') * (m.viewer ? .25 : 1) * (1 + min(G.combo, 20) * .02) * (1 + .3 * perk('cash')) * (1 + G.hype / 100), rich = on('money'), back = (m.loot || 0) * 2;
     coins(base * (rich ? 5 : 1) + back, m.x, m.y, base + back); if (rich) scraps(m.x, m.y, 8, 260, 0);
     if (m.d.dropsKey) drop('key', m.x, m.y);
     if (G.quest?.id === 'usb' && !G.quest.done && (m.d.dropsKey || rnd() < .25)) drop('usb', m.x, m.y);
@@ -1273,7 +1336,7 @@ const GAME = (() => {
     G.nuke = true; G.streak = 0; banner('NUKE READY', `${D.nuke.streak} KILLS. NOT ONE HIT.`, true); sfx('siren'); buzz('success'); G.flash = .12; shake(.6);
   }
   function xp(n) {
-    G.xp += n; const u = SAVE.addXp(n); if (!u) return;
+    n = round(n * (1 + D.xp.scale * tier())); G.xp += n; const u = SAVE.addXp(n); if (!u) return;
     G.ups += u; G.coins += u * D.xp.coins; p.hp = min(p.max, p.hp + 1); sfx('levelup'); buzz('success'); if (!G.banner?.red) banner('LEVEL ' + S.level, `+${u * D.xp.coins} COINS  +1 HEART`);
     scraps(p.x, p.y, 24, 260, .2); G.flash = max(G.flash, .08);
   }
@@ -1330,7 +1393,7 @@ const GAME = (() => {
   function addBoss(i) {
     const s = D.stages[i], n = s.duo ? 2 : 1; G.boss = [];
     for (let k = 0; k < n; k++) {
-      const hp = s.hp / n, b = { boss: true, s, spr: 'boss_' + s.id + (k ? '2' : ''), x: R.w / 2 + (n > 1 ? (k ? 90 : -90) : 0), y: 170, z: 0, r: 24, foot: 34, hp, max: hp, vx: 0, vy: 0, a: 0, face: -1, st: 0, t: 0, anim: 0, flash: 0, stun: 0, burn: 0, aim: 0, shield: 0, weak: 0, seed: rnd(TAU), spd: 62 + i * 5, wait: .9, co: null, last: '', idx: k, chunk: 7, phase: 1, k: 1 };
+      const hp = s.hp * D.bossHp / n * (1 + D.under.hp * under()), b = { boss: true, s, spr: 'boss_' + s.id + (k ? '2' : ''), x: R.w / 2 + (n > 1 ? (k ? 90 : -90) : 0), y: 170, z: 0, r: 24, foot: 34, hp, max: hp, vx: 0, vy: 0, a: 0, face: -1, st: 0, t: 0, anim: 0, flash: 0, stun: 0, burn: 0, aim: 0, shield: 0, weak: 0, seed: rnd(TAU), spd: 62 + i * 5, wait: .9, co: null, last: '', idx: k, chunk: 7, phase: 1, k: 1 };
       G.mobs.push(b); G.boss.push(b);
     }
     if (n > 1) { G.boss[0].mate = G.boss[1]; G.boss[1].mate = G.boss[0]; }
@@ -1379,7 +1442,7 @@ const GAME = (() => {
     G.stop = .16; G.slow = max(G.slow, 1.5); for (const z of G.zones) z.gone = true;
     for (const m of G.mobs) if (!m.boss && !m.dead) kill(m);
     clearFoes(); coins((60 + 25 * G.stage) * scale('coins') * (on('money') ? 5 : 1), b.x, b.y); drop('heart', b.x, b.y); drop('heart', b.x, b.y); drop('ammo', b.x, b.y); drop('key', b.x, b.y);
-    xp(50 + 25 * G.stage); SAVE.beatStage(G.stage);
+    xp(60);
     const t = round(G.stageT); if (!S.best[G.stage] || t < S.best[G.stage]) S.best[G.stage] = t;
     sfx('win'); SFX.music(null); clearRoom();
   }
@@ -1543,6 +1606,7 @@ const GAME = (() => {
   // ---------- hero ----------
   function hurt(n, x, y) {
     if (p.inv > 0 || p.roll > 0 || G.state !== 'play' || on('godmode') || on('noclip') || bot?.god) return;
+    if (under() >= D.under.double) n++;
     p.hp -= n; p.inv = 1.15; R.hits++; G.hurt = .5; G.combo = G.streak = 0; if (!turnt()) G.hype = max(0, G.hype - D.hype.hurt); shake(.7); G.stop = .07; sfx('hurt'); buzz('heavy');
     const a = atan2(p.y - y, p.x - x); p.px += cos(a) * 240; p.py += sin(a) * 240; scraps(p.x, p.y, 14, 240, .8);
     for (const e of G.foes) if (!e.orb && hypot(e.x - p.x, e.y - p.y) < 80) e.gone = true; // breathing room
@@ -1594,7 +1658,7 @@ const GAME = (() => {
     if (spin) p.spinA += dt * 14;
     for (let n = 0; p.cd <= 0 && n < 4; n++) {
       p.cd += 1 / rate;
-      if (g.coinPerShot && !free) { if (S.coins < g.coinPerShot) return empty('BROKE'); S.coins -= g.coinPerShot; }
+      if (g.coinPerShot && !free) { if (G.cash < g.coinPerShot) return empty('BROKE'); G.cash -= g.coinPerShot; }
       else if (g.ammo !== Infinity && !free && p.ammo[id]-- <= 0) { p.ammo[id] = 0; return empty('EMPTY'); }
       if (id === 'switch') p.climb = min(.6, p.climb + .03); // the longer you hold it, the higher it goes
       const a = p.a + p.climb * (cos(p.a) < 0 ? 1 : -1) * rnd(.2, 1), k = KICK[id];
@@ -1680,31 +1744,31 @@ const GAME = (() => {
     [['amp', .28, .5], ['speaker', .45, .2], ['speaker', .45, .8], ['crate', .6, .5], ['crate', .6, .58], ['crate', .6, .42]],
     [['crate', .2, .15], ['crate', .2, .85], ['speaker', .38, .38], ['speaker', .38, .62], ['crate', .68, .15], ['crate', .68, .85], ['amp', .62, .5]],
   ];
-  const TYPES = ['wave', 'chest', 'npc', 'cheat', 'boss'], last = () => G.stage === D.stages.length - 1;
+  const last = () => G.stage === D.stages.length - 1, final = () => G.ri === G.rooms.length - 1;
   function loadRoom() {
-    const s = D.stages[G.stage], type = TYPES[G.ri], [w, h] = { npc: [704, 420], cheat: [832, 500], boss: [832, 500] }[type] || [896, 512];
+    const s = D.stages[G.stage], type = G.rooms[G.ri], [w, h] = { npc: [704, 420], cheat: [832, 500], boss: [832, 500] }[type] || [896, 512];
     R = { type, w, h, obs: [], clear: false, t: 0, hits: 0, cheated: false, wave: 0, waves: [], waveT: .8, open: 0 }; G.room = R; zoom();
     for (const k of ['mobs', 'shots', 'foes', 'drops', 'texts', 'zones', 'warns', 'fx', 'shocks', 'clouds', 'booms', 'blooms', 'pops', 'splats']) G[k].length = 0;
     G.boss = G.near = null; p.x = w / 2; p.y = h - 46; p.vx = p.vy = p.px = p.py = p.roll = 0; p.a = I.a = -PI / 2; p.inv = max(p.inv, .8); p.trail.length = 0;
     if (type === 'wave' || type === 'chest') {
       const flip = rnd() < .5; for (const [k, x, y] of pick(LAYOUTS)) R.obs.push(box(k, x * w, (flip ? 1 - y : y) * h));
-      for (let i = 0; i < 3; i++) {
-        const n = 7 + floor(G.stage * .5) + i + G.ri, list = [], cap = { leaker: 1, mod: G.stage > 5 ? 2 : 1, plant: 2 };
-        while (list.length < n) { const id = pick(s.mobs); if (list.filter(m => m === id).length < (cap[id] || 99)) list.push(id); }
+      for (let i = 0; i < (tier() < .25 ? 3 : 4); i++) {
+        const n = 10 + floor(tier() * .7) + i + min(3, G.ri), kinds = s.mobs.slice(0, max(G.stage > 3 ? 3 : G.stage ? 2 : 1, 1 + floor(G.round / 3))), list = [], cap = { leaker: 1, mod: G.stage > 5 ? 2 : 1, plant: 2 };
+        while (list.length < n) { const id = pick(kinds); if (list.filter(m => m === id).length < (cap[id] || 99)) list.push(id); }
         R.waves.push(list);
       }
       if (type === 'chest') R.chest = { x: w / 2, y: 130, hidden: true };
     } else if (type === 'npc') { npcRoom(); clearRoom(); }
-    else if (type === 'cheat') cheatRoom(s.cheat);
+    else if (type === 'cheat') cheatRoom(G.round === 2 ? s.cheat : Object.keys(D.cheatRooms)[(G.stage + G.round) % 5]);
     else { R.obs.push(box('speaker', 34, 150), box('speaker', w - 34, 150), box('speaker', 34, h - 90), box('speaker', w - 34, h - 90)); addBoss(G.stage); G.intro = { t: 0 }; SFX.music('boss'); sfx('boss'); buzz('heavy'); }
     camSnap(); paintRoom(); SAVE.persist();
   }
   function clearRoom() {
     if (R.clear) return;
-    R.clear = true; sfx('door'); if (R.type === 'npc') return;
+    R.clear = true; sfx('door'); if (final()) { const r = SAVE.clearRound(G.stage, G.round); G.bonus = r.bonus; G.first = r.first; G.coins += r.bonus; } if (R.type === 'npc') return; // the square counts as soon as the last room is clear
     buzz('success'); clearFoes(); for (const w of G.warns) w.gone = true;
     for (let i = 0; i < 8; i++) bloom(R.w * (.14 + floor(i / 2) * .24), R.h * (i % 2 ? .75 : .25), 230, NEON[i % 6]);
-    if (R.type !== 'boss') banner(pick(['ROOM CLEAR', 'TOO EASY', 'GG']), `${round(R.t)} SECONDS`);
+    if (R.type !== 'boss') banner(final() ? 'ROUND CLEAR' : 'ROOM CLEAR', final() ? 'LEAVE THROUGH THE DOOR' : 'THE DOOR IS OPEN');
     if (R.type === 'cheat') R.chest.locked = false;
     if (R.type === 'chest') { R.chest.hidden = false; fx('poof', R.chest.x, R.chest.y, 1.6); if (rnd() < .35) drop('key', R.w / 2, 170); }
     if (R.type === 'boss' && last()) { G.state = 'won'; G.endT = 4.5; for (let i = 0; i < 6; i++) coins(60, rnd(60, R.w - 60), rnd(100, R.h - 60)); }
@@ -1713,8 +1777,9 @@ const GAME = (() => {
     if (G.quest?.done) payQuest();
   }
   function nextRoom() {
-    const end = G.ri === 4; sfx('door'); if (G.nuking !== null) { G.nuking = null; G.nuke = true; }
-    G.wipe = { t: 0, label: end ? D.stages[G.stage + 1].place : '', fn() { if (end) { G.stage++; G.ri = G.stageT = 0; whites = {}; SFX.music('s' + G.stage); } else G.ri++; loadRoom(); } };
+    if (final()) { G.state = 'won'; G.endT = 0; sfx('win'); SFX.music(null); return; }
+    sfx('door'); if (G.nuking !== null) { G.nuking = null; G.nuke = true; }
+    G.wipe = { t: 0, label: '', fn() { G.ri++; loadRoom(); } };
   }
 
   function npcRoom() {
@@ -1722,7 +1787,7 @@ const GAME = (() => {
     while (ids.length < 2) { let r = rnd(Object.values(w).reduce((a, b) => a + b)); for (const k in w) if ((r -= w[k]) < 0) { ids.push(k); w[k] = 0; break; } }
     const three = (kind, skip) => { const got = []; for (let t = 0; got.length < 3 && t < 60; t++) { const q = SAVE.roll(kind); if (!got.includes(q) && !skip.includes(q)) got.push(q); } return got; };
     R.npcs = ids.map((id, i) => {
-      const n = D.npcs[id], price = (k, r) => round((r === undefined ? D.prices[k] : D.prices[k][r]) * n.mult), offers = {
+      const n = D.npcs[id], price = (k, r) => round((r === undefined ? D.prices[k] : D.prices[k][r]) * n.mult * scale('coins') / 5) * 5, offers = {
         gun: () => three('guns', p.guns).map(g => ({ kind: 'gun', id: g, price: price('gun', D.guns[g].rarity), label: D.guns[g].name })),
         hack: () => three('hacks', []).map(h => ({ kind: 'hack', id: h, price: price('hack', D.hacks[h].rarity), label: D.hacks[h].name })),
         ammo: () => [{ kind: 'ammo', id: 'ammo', price: price('ammo'), label: 'FULL AMMO' }],
@@ -1735,14 +1800,15 @@ const GAME = (() => {
   function talk(n) {
     const q = n.quest && !G.quest ? { id: n.quest, text: D.quests[n.quest].text, reward: D.quests[n.quest].reward } : null, run = G;
     paused = true; n.said = true; letGo();
-    UI.shop({ npc: n.id, line: D.npcs[n.id].line, offers: n.offers.filter(o => !o.sold), quest: q }, o => G === run && deal(n, o), () => { if (G === run) GAME.resume(); });
+    UI.shop({ npc: n.id, line: D.npcs[n.id].line, offers: n.offers.filter(o => !o.sold), quest: q, cash: () => run.cash }, o => G === run && deal(n, o), () => { if (G === run) GAME.resume(); });
   }
   function deal(n, o) {
     if (o === 'quest') {
       if (G.quest || !n.quest) return false;
       const q = D.quests[n.quest]; G.quest = { id: n.quest, text: q.text, goal: q.goal, n: 0, pop: .4, reward: q.reward, npc: n.id }; n.quest = null; sfx('quest'); return true;
     }
-    if (o.sold || (o.kind === 'heal' && p.hp >= p.max) || (o.kind === 'ammo' && p.guns.every(g => p.ammo[g] >= fullAmmo(g))) || !SAVE.spend(o.price)) { sfx('deny'); return false; }
+    if (o.sold || (o.kind === 'heal' && p.hp >= p.max) || (o.kind === 'ammo' && p.guns.every(g => p.ammo[g] >= fullAmmo(g))) || G.cash < o.price) { sfx('deny'); return false; }
+    G.cash -= o.price;
     sfx('buy'); buzz('medium');
     if (o.kind === 'gun') { o.sold = true; giveGun(o.id); }
     if (o.kind === 'hack') { o.sold = true; newHack(o.id); }
@@ -1754,7 +1820,7 @@ const GAME = (() => {
   function newHack(id) { if (SAVE.grantHack(id).isNew) G.unlocked.push({ kind: 'hack', id }); addHack(id); }
   // about 52 coins back per 100 on average plus the odd item, with a real jackpot
   function gamble() {
-    const r = rnd(), win = n => { S.coins += n; G.coins += n; sfx('coin'); return `+${n} COINS`; };
+    const r = rnd(), win = n => { n = round(n * scale('coins')); G.cash += n; sfx('coin'); return `+$${n}`; };
     if (r < .46) { sfx('deny'); return 'NOTHING. AGAIN?'; }
     if (r < .66) return win(60);
     if (r < .8) return win(180);
@@ -1811,16 +1877,16 @@ const GAME = (() => {
     cull(G.warns, w => w.gone);
     if (R.waves.length && !R.clear) {
       const left = G.mobs.length + G.warns.length; R.waveT -= dt;
-      if (R.wave < R.waves.length) { if (R.waveT <= 0 && (!R.wave || left <= 3)) { for (const id of R.waves[R.wave++]) { const s = freeSpot(140); warn(id, s.x, s.y, null, rnd(.45, .9)); } R.waveT = .8; sfx('door'); } }
+      if (R.wave < R.waves.length) { if (R.waveT <= 0 && (!R.wave || left <= 3 + tier() * .6)) { for (const id of R.waves[R.wave++]) { const s = freeSpot(140); warn(id, s.x, s.y, null, rnd(.45, .9)); } R.waveT = .8; sfx('door'); } }
       else if (!left) clearRoom();
     }
     if (R.cheat && !R.clear) cheatStep(dt);
     if (G.state !== 'play') return;
-    if (R.clear) { R.open = min(1, R.open + dt * 3); if (p.y <= p.r + 5 && abs(p.x - R.w / 2) < 42) return nextRoom(); }
+    if (R.clear) { R.open = min(1, R.open + dt * 3); if (p.y <= p.r + 5 && abs(p.x - R.w / 2) < 62) return nextRoom(); }
     const c = R.chest;
     if (c && !c.hidden && !c.open && hypot(p.x - c.x, p.y - c.y) < 38) {
       if (c.locked && S.keys < 1) { if (!(c.no > G.t)) { c.no = G.t + 1.4; text('NEED A KEY', c.x, c.y - 44, { size: 16, red: true, dur: 1.2 }); sfx('deny'); } }
-      else { if (c.locked) S.keys--; c.open = true; sfx('chest'); buzz('success'); fx('poof', c.x, c.y - 10, 1.4); grant(SAVE.openChest({ needs: R.clear ? undefined : R.needs, min: c.min || 0 })); }
+      else { if (c.locked) S.keys--; c.open = true; sfx('chest'); buzz('success'); fx('poof', c.x, c.y - 10, 1.4); grant(SAVE.openChest({ needs: R.clear ? undefined : R.needs, min: c.min || 0, cash: scale('coins') })); }
     }
     if (R.npcs) for (const n of R.npcs) { const d = hypot(p.x - n.x, p.y - n.y - 20); if (d < 52 && !n.said) return talk(n); if (d > 80) n.said = false; }
   }
@@ -1849,8 +1915,9 @@ const GAME = (() => {
     roomStep(dt);
   }
   function finish() {
-    const { state, stage, kills, coins, time, xp, ups, unlocked, nukes } = G; GAME.quit();
-    UI.results({ win: state === 'won', stage, kills, coins: max(0, coins), time: round(time), xp, ups, unlocked, nukes });
+    const won = G.state === 'won', done = G.ri / G.rooms.length, out = SAVE.cashOut(G.cash, won ? 0 : G.stage + G.round / 10, won ? 0 : done);
+    const { state, stage, round: at, rec, bonus, first, kills, cash, time, xp, ups, unlocked, nukes } = G, coins = G.coins + out.coins; GAME.quit();
+    UI.results({ win: state === 'won', stage, round: at, rec, bonus, first, kills, cash, banked: out.banked, tried: out.tried, coins, time: round(time), xp, ups, unlocked, nukes });
   }
 
   // ---------- drawing ----------
@@ -2002,8 +2069,14 @@ const GAME = (() => {
     if (ice) for (let i = 0; i < 3; i++) tag('LAG', p.x + sin(G.rt * 3 + i * 2) * 90, p.y - 90 + i * 70, 10, PAPER, INK, i);
   }
   function drawDoor() {
-    const x = R.w / 2; spr(R.open > .5 ? 'door_open' : 'door_closed', x, -28);
-    if (R.clear && G.state !== 'won') arrow(x, 24 - abs(sin(G.rt * 5)) * 6, -PI / 2, 14, RED);
+    const x = R.w / 2, chest = R.chest && !R.chest.open;
+    if (R.clear && G.state !== 'won') { // light pours out, and a trail of arrows runs from the player to the way on
+      const c = NEON[floor(G.rt * 4) % 6], to = chest ? R.chest : { x, y: 6 }, dx = to.x - p.x, dy = to.y - p.y, l = hypot(dx, dy) || 1, a = atan2(dy, dx);
+      g.globalAlpha = .28 + abs(sin(G.rt * 4)) * .22; g.fillStyle = c; g.beginPath(); g.moveTo(x - 26, 0); g.lineTo(x + 26, 0); g.lineTo(x + 92, 120); g.lineTo(x - 92, 120); g.fill(); g.globalAlpha = 1;
+      for (let d = 34 + G.rt * 70 % 38; d < l - 26; d += 38) arrow(p.x + dx / l * d, p.y + dy / l * d, a, 8, c);
+    }
+    spr(R.open > .5 ? 'door_open' : 'door_closed', x, -28);
+    if (R.clear && G.state !== 'won') tag(final() ? 'FINISH' : 'NEXT ROOM', x, 22 - abs(sin(G.rt * 5)) * 5, 17, RED, PAPER, 18); else if (!R.clear && !R.pay && !R.viewers && p.y < 150) tag('LOCKED', x, 14, 13, INK, PAPER, 18);
     if (R.pay && !R.clear) { const w = 190, q = min(1, R.pay.n / R.pay.goal), up = R.pay.up > 0; strip(x - w / 2, 8, w, 32, up ? RED : PAPER, 4); g.fillStyle = up ? PAPER : RED; g.fillRect(x - w / 2 + 5, 33, (w - 10) * q, 4); txt(up ? `PRICE UP: $${round(R.pay.goal)}` : `$${floor(R.pay.n)} / $${round(R.pay.goal)}`, x, 21, 16, up ? PAPER : INK); }
     if (R.viewers > 0) tag(`${R.viewers} VIEWERS`, x, 24, 18 + R.pop * 30, R.pop > 0 ? RED : PAPER, R.pop > 0 ? PAPER : INK, 5);
   }
@@ -2023,6 +2096,7 @@ const GAME = (() => {
     if (z.k === 'x') { g.lineWidth = 1.5; g.strokeStyle = PAPER; g.beginPath(); for (let i = 0; i < 4; i++) { const a = z.a + i * PI / 2; g.moveTo(z.x, z.y); g.lineTo(z.x + cos(a) * 130 * q, z.y + sin(a) * 130 * q); } g.stroke(); }
     if (z.fall) spr(z.fall, z.x, z.y - (1 - q) * 420, false, 1.5, q * 9);
   }
+  const bill = (x, y, k = 1) => { const c = keep('bill', 24, 16, () => { g.fillStyle = INK; g.fillRect(0, 0, 24, 16); g.fillStyle = NEON[2]; g.fillRect(2, 2, 20, 12); g.fillStyle = INK; circle(12, 8, 5); g.fill(); font(9); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = NEON[2]; g.fillText('$', 12, 8.5); }); g.drawImage(c, x - 12 * k, y - 8, 24 * k, 16); };
   const shadow = (x, y, r) => { g.fillStyle = INK; g.beginPath(); g.ellipse(x, y, r, r * .36, 0, 0, TAU); g.fill(); };
   function drawObs(o) {
     const a = on('wallhack') || on('noclip') ? .45 : 1, x = o.x + o.w / 2; if (o.flash > 0) o.flash -= STEP;
@@ -2031,7 +2105,7 @@ const GAME = (() => {
   }
   function drawDrop(d) {
     const y = d.y - d.z - (d.z ? 0 : abs(sin(d.t * 3)) * 3); shadow(d.x, d.y + 7, 7);
-    if (d.kind === 'coin') spr(d.bag ? 'moneybag' : 'coin_' + floor(d.t * 10) % 4, d.x, y);
+    if (d.kind === 'coin') { if (d.bag) spr('moneybag', d.x, y); else bill(d.x, y, .35 + abs(cos(d.t * 6)) * .65); }
     else if (d.kind === 'gun') { spr('gun_' + d.id, d.x, y, false, 1.15); if (G.near === d) tag('TAP TO SWAP', d.x, d.y - 30, 13, RED, PAPER); }
     else spr(d.kind, d.x, y, false, 1.2);
   }
@@ -2109,11 +2183,11 @@ const GAME = (() => {
   function drawHud() {
     btns.length = 0; const x0 = safe.l + 10, y0 = safe.t + 8, right = W - safe.r - 10, per = 10;
     for (let i = 0; i < p.max; i++) spr(i < p.hp ? 'heart' : 'heart_empty', x0 + 9 + (i % per) * 17, y0 + 9 + floor(i / per) * 16, false, 1 + (p.hp <= 2 && i < p.hp ? abs(sin(G.rt * 6)) * .25 : 0));
-    const y1 = y0 + 7 + 16 * ceil(p.max / per), cw = max(62, width(S.coins, 15) + 34); strip(x0, y1, cw, 22, PAPER, 2); spr('coin_0', x0 + 13, y1 + 11); txt(S.coins, x0 + 25, y1 + 12, 15, INK, null, 'left');
+    const y1 = y0 + 7 + 16 * ceil(p.max / per), cw = max(72, width('$' + G.cash, 16) + 42); strip(x0, y1, cw, 22, PAPER, 2); bill(x0 + 17, y1 + 11); txt('$' + G.cash, x0 + 33, y1 + 12, 16, INK, null, 'left');
     strip(x0 + cw + 6, y1, 44, 22, PAPER, 3); spr('key', x0 + cw + 19, y1 + 11, false, .85); txt(S.keys, x0 + cw + 33, y1 + 12, 15, INK, null, 'left');
     const px = right - 19, py = y0 + 19; strip(px - 18, py - 18, 36, 36, PAPER, 6); g.fillStyle = INK; g.fillRect(px - 8, py - 9, 6, 18); g.fillRect(px + 2, py - 9, 6, 18); btn('pause', px, py, 26);
     const bw = min(130, W - 226), bx = px - 28 - bw, hot = G.ban > 0 || G.heat > 75, by = y0 + (G.heat > 75 ? sin(G.rt * 30) * 1.2 : 0); strip(bx, by, bw, 20, INK, 7, PAPER, 3); g.fillStyle = hot ? RED : redDots; g.fillRect(bx + 3, by + 3, (bw - 6) * min(1, G.heat / 100), 14); txt(G.ban > 0 ? `BANNED ${ceil(G.ban)}` : 'BAN METER', bx + bw / 2, by + 11, 12, PAPER, INK);
-    for (let i = 0; i < 5; i++) { const x = bx + bw / 2 + (i - 2) * 17, y = y0 + 33; g.fillStyle = i === G.ri ? RED : i < G.ri ? PAPER : INK; g.strokeStyle = PAPER; g.lineWidth = 2; if (i === 4) star(x, y, 8, 5, -PI / 2); else circle(x, y, i === G.ri ? 5.5 : 4); g.stroke(); g.fill(); }
+    for (let i = 0, n = G.rooms.length; i < n; i++) { const x = bx + bw / 2 + (i - (n - 1) / 2) * 17, y = y0 + 33; g.fillStyle = i === G.ri ? RED : i < G.ri ? PAPER : INK; g.strokeStyle = PAPER; g.lineWidth = 2; if (i === n - 1) star(x, y, 8, 5, -PI / 2); else circle(x, y, i === G.ri ? 5.5 : 4); g.stroke(); g.fill(); }
     let y = y1 + 32;
     if (G.boss?.some(b => !b.dead)) {
       const s = D.stages[G.stage], l = x0 + 186, y = y0 + 20, one = (bx - (G.nuke && W >= 700 ? 106 : 18) - l) / G.boss.length; txt(s.boss, l + 2, y - 10, 17, PAPER, INK, 'left'); // top middle
@@ -2121,6 +2195,11 @@ const GAME = (() => {
         const x = l + i * one, w = one - i * 4, q = max(0, b.hp / b.max); b.ghost = max(q, (b.ghost ?? 1) - .004); strip(x, y, w, 16, INK, 8 + i, PAPER, 3); g.fillStyle = PAPER; g.fillRect(x + 3, y + 3, (w - 6) * b.ghost, 10); g.fillStyle = RED; g.fillRect(x + 3, y + 3, (w - 6) * q, 10);
         if (s.phases) { g.fillStyle = PAPER; for (const m of [.33, .66]) g.fillRect(x + 3 + (w - 6) * m - 1, y + 1, 3, 14); }
       });
+    }
+    if (!G.boss?.some(b => !b.dead) && G.state === 'play') { // where am I, and what is left to do
+      const l = x0 + 186, r = bx - (G.nuke && W >= 700 ? 106 : 18), x = (l + r) / 2, left = G.mobs.length + G.warns.length, go = R.clear && !(R.chest && !R.chest.open), c = NEON[floor(G.rt * 4) % 6];
+      if (R.clear) { const k = 1 + abs(sin(G.rt * 5)) * .1; tag(go ? final() ? 'DONE! LEAVE' : 'DOOR OPEN' : 'OPEN THE CHEST', x, y0 + 14, 19 * k, c, INK, 16); }
+      else { txt(`ROOM ${G.ri + 1}/${G.rooms.length}`, x, y0 + 7, 13, PAPER, INK); if (R.waves.length) txt(R.wave ? `WAVE ${R.wave}/${R.waves.length}  ${left} LEFT` : 'GET READY', x, y0 + 25, 17, PAPER, INK); }
     }
     if (G.quest) { const q = G.quest, s = q.done ? 'QUEST DONE: CLEAR THE ROOM' : q.text.toUpperCase() + (q.goal > 1 ? ` ${q.n}/${q.goal}` : ''), z = 13 + q.pop * 8; strip(x0, y, width(s, z) + 16, 21, q.done ? RED : PAPER, 9); txt(s, x0 + 8, y + 12, z, q.done ? PAPER : INK, null, 'left'); y += 28; }
     if (R.cheat && !R.clear) { const own = R.needs.filter(has), s = own.length ? 'USE ' + own.map(id => D.hacks[id].name).join(' OR ') : S.keys ? 'OPEN THE CHEST' : 'TAKE THE KEY OFF THE LEAKER'; strip(x0, y, width(s, 14) + 16, 23, RED, 12, PAPER); txt(s, x0 + 8, y + 12, 14, PAPER, null, 'left'); y += 28; }
@@ -2200,7 +2279,7 @@ const GAME = (() => {
     const w = G.wipe, end = w.label ? 1.35 : .7, b = max(0, (w.t - end + .3) / .3), top = H * (1 - min(1, w.t / .28)) - 30, bottom = H + 30 - b * (H + 60);
     const sheet = (d, fill) => { g.fillStyle = fill; g.beginPath(); for (let i = 0; i <= 20; i++) g.lineTo(W * i / 20, top - d + sin(i * 12.9) * 13); for (let i = 20; i >= 0; i--) g.lineTo(W * i / 20, bottom + d + sin(i * 9.1) * 13); g.fill(); };
     sheet(12, INK); sheet(0, PAPER); if (!w.label || w.t < .2 || b > .5) return;
-    const s = min(70, (W - 50) / width(w.label, 100) * 100); txt(w.label, W / 2, H / 2, s, INK); tag(`STAGE ${G.stage + (w.fn ? 2 : 1)}`, W / 2, H / 2 - s, 22, RED, PAPER, 3, -.04);
+    const s = min(70, (W - 50) / width(w.label, 100) * 100); txt(w.label, W / 2, H / 2, s, INK); tag(G.round < 10 ? `ROUND ${G.round + 1}` : 'BOSS', W / 2, H / 2 - s, 22, RED, PAPER, 3, -.04);
   }
 
   // ---------- input ----------
@@ -2272,14 +2351,14 @@ const GAME = (() => {
 
   const GAME = {
     running: false, get hacks() { return G?.hacks; },
-    start({ stage = 0 } = {}) {
+    start({ stage = 0, round: at = 0 } = {}) {
       if (!cv) boot(); cancelAnimationFrame(raf); letGo(); resize(); for (const q of PARTS) q.life = 0; for (const k in heard) delete heard[k]; whites = {};
       const st = SAVE.stats(), guns = ['fingers']; if (S.gun !== 'fingers') guns.push(S.gun); stage = clamp(stage, 0, D.stages.length - 1);
-      G = { stage, ri: 0, st, t: 0, rt: 0, time: 0, stageT: 0, stop: 0, lastStop: -1, slow: 0, shake: 0, flash: 0, hurt: 0, state: 'play', endT: 0, heat: 0, ban: 0, combo: 0, comboT: 0, comboPop: 0, killT: [], streak: 0, nuke: false, nuking: null, nukes: 0, siren: 0, kills: 0, coins: 0, purse: 0, xp: 0, ups: 0, unlocked: [], gifts: [], evaded: false, altCd: 0, quest: null, banner: null, wipe: null, intro: null, boss: null, near: null,
+      G = { stage, round: at, rooms: D.rooms[at], rec: D.mobLevel(stage, at), cash: D.startCash + (S.gun === 'moneygun' ? 150 : 0), bonus: 0, first: false, ri: 0, st, t: 0, rt: 0, time: 0, stageT: 0, stop: 0, lastStop: -1, slow: 0, shake: 0, flash: 0, hurt: 0, state: 'play', endT: 0, heat: 0, ban: 0, combo: 0, comboT: 0, comboPop: 0, killT: [], streak: 0, nuke: false, nuking: null, nukes: 0, siren: 0, kills: 0, coins: 0, purse: 0, xp: 0, ups: 0, unlocked: [], gifts: [], evaded: false, altCd: 0, quest: null, banner: null, wipe: null, intro: null, boss: null, near: null,
         mobs: [], shots: [], foes: [], drops: [], texts: [], zones: [], warns: [], fx: [], shocks: [], clouds: [], booms: [], blooms: [], pops: [], splats: [], hype: 0, hypeT: 0, turnt: 0, pxp: 0, lv: 0, picks: 0, hacks: S.loadout.map(id => ({ id, t: 0, dur: SAVE.hackDur(id) })) };
       p = G.p = { x: 0, y: 0, vx: 0, vy: 0, px: 0, py: 0, r: 11, hp: st.hp, max: st.hp, a: 0, guns, gi: guns.length - 1, ammo: {}, cd: 0, roll: 0, rollCd: 0, rollA: 0, inv: 0, swapT: 0, spool: 0, climb: 0, spinA: 0, kick: 0, muzzle: 0, side: 1, anim: 0, walk: false, perks: {}, leech: 0, adT: 2, trail: [], trailY: [], ti: 0 };
       for (const id of guns) p.ammo[id] = fullAmmo(id);
-      S.runs++; GAME.running = true; paused = false; loadRoom(); SFX.music('s' + stage); G.wipe = { t: .33, fn: null, label: D.stages[stage].place }; prev = performance.now(); acc = 0; if (!bot) raf = requestAnimationFrame(frame);
+      S.runs++; GAME.running = true; paused = false; loadRoom(); SFX.music('s' + stage); G.wipe = { t: .33, fn: null, label: D.stages[stage].rounds[at] || D.stages[stage].boss }; prev = performance.now(); acc = 0; if (!bot) raf = requestAnimationFrame(frame);
     },
     pause() { paused = true; letGo(); if (G) SAVE.persist(); },
     resume() { if (!G) return; letGo(); paused = false; prev = performance.now(); acc = 0; },
@@ -2287,7 +2366,7 @@ const GAME = (() => {
     // for tests/bot.js: read the run, hold the controls, step time by hand
     debug: {
       I, inZone, canHit, pass, get G() { return G; }, set bot(v) { bot = v; }, step(n) { while (n-- > 0 && G && !paused) step(); }, draw() { if (G) { camSnap(); draw(1); } },
-      room(i, stage = G.stage) { G.stage = stage; G.ri = i; G.wipe = G.intro = null; loadRoom(); },
+      room(type, stage = G.stage) { G.stage = stage; G.round = type === 'boss' ? 10 : 2; G.rec = 1; G.rooms = [type]; G.ri = 0; G.wipe = G.intro = null; loadRoom(); },
     },
   };
   return GAME;
@@ -2319,6 +2398,8 @@ const UI = (() => {
   const itemFrame = (kind, id) => kind === 'gun' ? gunFrame(id) : hackFrame(id);
   const wallet = () => `<div class="wallet"><span class="lab torn" aria-label="${s.coins} coins">${pic('ui_coin', 22)}<span data-coins>${num(shown)}</span></span><span class="lab torn" data-keys aria-label="${s.keys} keys">${pic('ui_key', 16)}${s.keys}</span></div>`;
 
+  const cashTag = n => `<span class="cash">$${num(n)}</span>`; // money that only exists inside a round
+
   // Coins on screen always count towards the real number.
   let shown = s.coins;
   function count(el, from, to, ms = 450, done) {
@@ -2347,7 +2428,7 @@ const UI = (() => {
   };
 
   /* ---------- screens ---------- */
-  let screen = null, cur = null, sel = { hack: 'aimbot', gun: s.gun };
+  let screen = null, cur = null, sel = { hack: 'aimbot', gun: s.gun, round: 0 }, token = null; // token: the square the little hero stands on
   const slots = () => {
     const n = SAVE.stats().slots;
     return `<div class="slots">${range(4, i => {
@@ -2357,7 +2438,8 @@ const UI = (() => {
       return `<button class="slot shut" data-do="go" data-id="upgrades" aria-label="locked hack slot, buy it in upgrades">${frame(0, pic('ui_lock_s', 34))}LOCKED</button>`;
     })}</div>`;
   };
-  const head = t => `<header class="head"><button class="back" data-do="go" data-id="home" aria-label="back">&lt;</button>${cutout(t)}${wallet()}</header>`;
+  let from = 'home'; // where the back arrow of guns, hacks and upgrades leads
+  const head = (t, to = from) => `<header class="head"><button class="back" data-do="go" data-id="${to}" aria-label="back">&lt;</button>${cutout(t)}${wallet()}</header>`;
 
   const SCREENS = {
     home() {
@@ -2382,6 +2464,27 @@ const UI = (() => {
       }).join('')}</section>
       <button class="start" data-do="start" aria-label="start run">${pic('ui_start', 74)}${pic('ui_tape', 18, 'tape l')}${pic('ui_tape', 18, 'tape r')}</button>
       <nav class="tabs">${['guns', 'hacks', 'upgrades'].map(t => `<button data-do="go" data-id="${t}">${t.toUpperCase()}${dots[t]() ? '<i class="dot" aria-label="new"></i>' : ''}</button>`).join('')}</nav></div>`;
+    },
+
+    map() {
+      const at = s.stage, st = DATA.stages[at], n = sel.round, boss = n === 10, need = DATA.mobLevel(at, n), gap = need - s.level;
+      const open = SAVE.isOpen(at, n), pay = SAVE.roundPay(at, n);
+      const sq = (name, i) => {
+        const clear = SAVE.isClear(at, i), shut = !SAVE.isOpen(at, i), lv = DATA.mobLevel(at, i), col = i >> 1, low = i % 4 === 1 || i % 4 === 2;
+        return `<button class="sq torn ${clear ? 'clear' : shut ? 'shut' : 'now'} ${i === n ? 'on' : ''} ${i % 2 ? 'right' : low ? 'up' : 'down'}" style="grid-area:${low ? 2 : 1}/${col + 1}" data-do="square" data-id="${i}" aria-label="round ${i + 1}, ${name}, mob level ${lv}${shut ? ', locked' : clear ? ', clear' : ''}">
+          <span class="no">${i + 1}</span><b>${name}</b><span class="tag ${lv > s.level ? 'red' : ''}">LVL ${lv}</span>${shut ? pic('ui_lock_s', 22, 'lk') : clear ? '<i class="tick">DONE</i>' : ''}</button>`;
+      };
+      const shutB = !SAVE.isOpen(at, 10), clearB = SAVE.isClear(at, 10);
+      return `<header class="head"><button class="back" data-do="go" data-id="home" aria-label="back">&lt;</button>
+          <button class="arrow ${at ? '' : 'off'}" data-do="world" data-id="${at - 1}" aria-label="boss before">&lt;</button><div class="where"><b>${st.place}</b>BOSS ${at + 1} OF ${DATA.stages.length}</div><button class="arrow ${at < Math.min(s.beaten, DATA.stages.length - 1) ? '' : 'off'}" data-do="world" data-id="${at + 1}" aria-label="next boss">&gt;</button>
+          <span class="lab torn you">YOU LVL ${s.level}<i class="xp" style="width:${Math.min(100, 100 * s.xp / SAVE.xpNeed()) * .9}%"></i></span>${wallet()}</header>
+        <section class="map" aria-label="rounds">${st.rounds.map(sq).join('')}
+          <button class="sq torn end ${clearB ? 'clear' : shutB ? 'shut' : 'now'} ${boss ? 'on' : ''}" data-do="square" data-id="10" aria-label="boss, ${st.boss}, level ${DATA.mobLevel(at, 10)}${shutB ? ', locked' : ''}"><span class="shot">${pic('portrait_' + st.id, 118)}</span><span class="tag red">BOSS LVL ${DATA.mobLevel(at, 10)}</span>${shutB ? pic('ui_lock_s', 40, 'lk') : clearB ? '<i class="tick">DONE</i>' : ''}<b>${st.boss}</b></button>
+          <i class="me">${pic('hero_idle_0', 54)}</i></section>
+        <section class="go"><div class="info"><h2>${boss ? 'BOSS: ' + st.boss : `ROUND ${n + 1}: ${st.rounds[n]}`}</h2>
+          <p>${!open ? 'CLEAR THE SQUARES BEFORE IT FIRST' : gap <= 0 ? `<span class="tag ok">YOU ARE READY</span> CLEAR IT FOR ${pic('ui_coin', 16)}${num(pay)}` : `<span class="tag red">${gap} LVL${gap > 1 ? 'S' : ''} TOO LOW</span> ${gap >= DATA.under.double ? 'HITS HURT DOUBLE' : 'TOUGHER MOBS'}`}</p></div>
+          <button class="btn alt small" data-do="go" data-id="upgrades">UPGRADES${dots.upgrades() ? '<i class="dot" aria-label="new"></i>' : ''}</button><button class="btn alt small" data-do="go" data-id="guns">GUNS${dots.guns() ? '<i class="dot" aria-label="new"></i>' : ''}</button><button class="btn alt small" data-do="go" data-id="hacks">HACKS${dots.hacks() ? '<i class="dot" aria-label="new"></i>' : ''}</button>
+          <button class="btn big ${open ? '' : 'off'}" data-do="play">${open ? 'PLAY' : 'LOCKED'}</button></section>`;
     },
 
     hacks() {
@@ -2427,12 +2530,21 @@ const UI = (() => {
     const box = cur.querySelector('.scroll,.bosses');
     if (keep) [box.scrollTop, box.scrollLeft] = keep;
     else if (screen === 'home') { const b = cur.querySelector('.boss.on'); box.scrollLeft = b.offsetLeft - 130; }
-    layout(); syncCoins();
+    layout(); syncCoins(); if (screen === 'map') hop();
   }
+  // the little hero walks from the square he was on to the one that is picked
+  function hop() {
+    const me = cur.querySelector('.me'), put = i => { const q = cur.querySelector(`.sq[data-id="${i}"]`); me.style.left = q.offsetLeft + (i === 10 ? 26 : q.offsetWidth - 20) + 'px'; me.style.top = q.offsetTop + 8 + 'px'; };
+    const old = token && token[0] === s.stage ? token[1] : sel.round; token = [s.stage, sel.round]; me.style.transition = 'none'; put(old); if (old === sel.round) return;
+    void me.offsetWidth; me.style.transition = ''; put(sel.round); again(me, 'hop');
+  }
+  const frontier = () => s.stage < s.beaten ? 0 : s.round;
   function tear() { const t = document.createElement('div'); t.className = 'tear'; t.onanimationend = () => t.remove(); root.append(t); }
   function show(name) {
     if (name === 'home') { closeAll(); music('home'); s.stage = Math.min(s.stage, s.beaten, DATA.stages.length - 1); }
     if (name === 'hacks' && s.loadout.length && !s.hacks[sel.hack]) sel.hack = s.loadout[0];
+    if (name === 'home' || name === 'map') from = name;
+    if (name === 'map') { closeAll(); music('home'); }
     screen = name; draw(); tear();
   }
   function hide() { if (cur) cur.remove(); cur = screen = null; }
@@ -2526,7 +2638,7 @@ const UI = (() => {
       if (r === 2) { rays.classList.add('spin'); rays.style.transform = 'scale(1)'; } else if (r === 1) rays.style.transform = 'scale(.34)';
       el.insertAdjacentHTML('beforeend', `<i class="pow"></i><div class="won" aria-live="polite"><div class="big">${itemFrame(res.kind, res.id)}<span class="stamp r${r}">${DATA.rarity[r].name}</span></div>
         <span class="stamp news">${res.isNew || res.kind === 'gun' && res.isNew === undefined ? 'NEW!' : up ? `LEVEL UP! ${res.level - 1} &gt; ${res.level}` : res.refund ? `MAXED. +${res.refund} COINS` : 'GOT ANOTHER ONE'}</span>
-        <h2>${it.name}</h2>${up ? pips(res.level, max, res.level - 1) : ''}<p>${it.desc}</p>${res.coins ? `<p class="coins">${pic('ui_coin', 22)}+<span class="plus-coins">0</span></p>` : ''}<button class="btn">NICE</button></div>`);
+        <h2>${it.name}</h2>${up ? pips(res.level, max, res.level - 1) : ''}<p>${it.desc}</p>${res.cash ? `<p class="coins">+${cashTag(res.cash)}</p>` : ''}${res.coins ? `<p class="coins">${pic('ui_coin', 22)}+<span class="plus-coins">0</span></p>` : ''}<button class="btn">NICE</button></div>`);
       feel('medium', 'hit');
       const slam = () => {
         if (!el.isConnected) return;
@@ -2556,14 +2668,13 @@ const UI = (() => {
   }
 
   /* ---------- NPC shop ---------- */
-  const reward = w => typeof w === 'string' ? w : Object.entries(w || {}).map(([k, v]) => ({ hack: `${DATA.rarity[v] ? DATA.rarity[v].name : ''} HACK`, gun: `${DATA.rarity[v] ? DATA.rarity[v].name : ''} GUN`, keys: `${v} KEYS`, coins: `${v} COINS`, heart: `${v} HEART` })[k] || k).join(' + ');
-  function shop({ npc, line, offers = [], quest }, onPick, onClose) {
-    shown = s.coins; // the run spends and earns without telling the menus
+  const reward = w => typeof w === 'string' ? w : Object.entries(w || {}).map(([k, v]) => ({ hack: `${DATA.rarity[v] ? DATA.rarity[v].name : ''} HACK`, gun: `${DATA.rarity[v] ? DATA.rarity[v].name : ''} GUN`, keys: `${v} KEYS`, cash: `$${v}`, heart: `${v} HEART` })[k] || k).join(' + ');
+  function shop({ npc, line, offers = [], quest, cash }, onPick, onClose) {
     const who = DATA.npcs[npc] || { name: npc, line };
     const thumb = o => DATA.guns[o.id] ? gunFrame(o.id) : DATA.hacks[o.id] ? hackFrame(o.id) : pic({ ammo: 'ammo', heal: 'heart', gamble: 'chest_closed' }[o.kind] || 'moneybag', 46);
     const label = o => (DATA.guns[o.id] || DATA.hacks[o.id] || {}).name || o.label;
-    const el = over('dim shop', `<div style="position:absolute;top:calc(var(--st) + 6px);left:calc(var(--sl) + 12px)">${wallet()}</div><div class="who">${pic('bust_' + npc, 176)}<div class="say torn">${line || who.line}</div></div>
-      <section class="sheet"><h2>${who.name}</h2>${offers.map((o, i) => `<div class="offer"><span class="thumb" ${DATA.guns[o.id] ? 'style="width:121px"' : ''}>${thumb(o)}</span><p class="grow" style="flex:1"><b>${label(o)}</b>${DATA.hacks[o.id] ? DATA.hacks[o.id].desc : DATA.guns[o.id] ? DATA.guns[o.id].desc : ''}</p><button class="btn ${o.price > s.coins ? 'alt' : ''}" data-i="${i}" aria-label="buy ${label(o)} for ${o.price} coins">${pic('ui_coin', 20)}${num(o.price)}</button></div>`).join('')}
+    const el = over('dim shop', `<div style="position:absolute;top:calc(var(--st) + 6px);left:calc(var(--sl) + 12px)"><span class="lab torn">YOUR CASH <span data-cash>${cashTag(cash())}</span></span></div><div class="who">${pic('bust_' + npc, 176)}<div class="say torn">${line || who.line}</div></div>
+      <section class="sheet"><h2>${who.name}</h2>${offers.map((o, i) => `<div class="offer"><span class="thumb" ${DATA.guns[o.id] ? 'style="width:121px"' : ''}>${thumb(o)}</span><p class="grow" style="flex:1"><b>${label(o)}</b>${DATA.hacks[o.id] ? DATA.hacks[o.id].desc : DATA.guns[o.id] ? DATA.guns[o.id].desc : ''}</p><button class="btn ${o.price > cash() ? 'alt' : ''}" data-i="${i}" aria-label="buy ${label(o)} for ${o.price} cash">$${num(o.price)}</button></div>`).join('')}
       ${quest ? `<div class="quest"><span class="tag">QUEST</span><p style="margin:5px 0 8px;font-size:20px">${quest.text}</p><div class="row"><p class="grow">REWARD<br>${reward(quest.reward)}</p><button class="btn" data-i="quest" style="min-width:130px">ACCEPT</button></div></div>` : ''}
       <button class="btn alt" data-i="bye" style="justify-self:stretch">${offers.length ? 'LEAVE' : 'NOT NOW'}</button></section>`, who.name);
     feel('light', 'quest');
@@ -2572,12 +2683,12 @@ const UI = (() => {
       const i = b.dataset.i;
       if (i === 'bye') { feel('light', 'tap'); close(el); if (onClose) onClose(); return; }
       const o = i === 'quest' ? 'quest' : offers[i];
-      if (o !== 'quest' && o.price > s.coins || !onPick(o)) return nope(b);
+      if (o !== 'quest' && o.price > cash() || !onPick(o)) return nope(b);
       feel('success', i === 'quest' ? 'quest' : 'buy');
       if (o.kind === 'gamble') el.querySelector('.say').textContent = o.label; // the game writes the prize here
       if (i === 'quest' || o.kind === 'gun' || o.kind === 'hack') { b.disabled = true; b.className = 'btn off'; b.textContent = i === 'quest' ? 'ACCEPTED' : 'SOLD'; }
-      again(b, 'quake2'); syncCoins();
-      el.querySelectorAll('.offer .btn').forEach(x => { if (!x.disabled) x.classList.toggle('alt', offers[x.dataset.i].price > s.coins); });
+      again(b, 'quake2'); el.querySelector('[data-cash]').innerHTML = cashTag(cash());
+      el.querySelectorAll('.offer .btn').forEach(x => { if (!x.disabled) x.classList.toggle('alt', offers[x.dataset.i].price > cash()); });
       const bye = el.querySelector('[data-i=bye]'); bye.textContent = 'KEEP MOVING'; bye.classList.remove('alt');
     };
   }
@@ -2598,26 +2709,29 @@ const UI = (() => {
       if (b.dataset.x === 'resume') return close(el);
       if (b.textContent === 'QUIT RUN') { b.textContent = 'SURE? TAP AGAIN'; return again(b, 'nope'); }
       close(el, false); game('quit');
-      if (!overs.length && !screen) show('home');
+      if (!overs.length && !screen) show('map');
     };
   }
 
   /* ---------- results ---------- */
   function next() { // the nearest thing worth one more run
     const g = Object.entries(DATA.guns).filter(([id, g]) => !s.guns.includes(id) && g.price).sort((a, b) => a[1].price - b[1].price)[0]; if (!g) return '';
-    const left = g[1].price - s.coins; return `<p class="next">${fit('gunbig_' + g[0], 70, 40)}${left > 0 ? `${num(left)} COINS TO GO: ${g[1].name}` : `YOU CAN BUY THE ${g[1].name}`}</p>`;
+    const left = g[1].price - s.coins; return `<p class="next">${fit('gunbig_' + g[0], 70, 40)}${left > 0 ? `${num(left)} COINS TO THE ${g[1].name}` : `YOU CAN BUY THE ${g[1].name}`}</p>`;
   }
-  function results({ win, stage: at = 0, kills = 0, coins = 0, time = 0, xp = 0, ups = 0, unlocked = [], nukes = 0 }) {
+  function results({ win, stage: at = 0, round = 0, rec = 1, bonus = 0, first = false, cash = 0, banked = 0, tried = 0, kills = 0, coins = 0, time = 0, xp = 0, ups = 0, unlocked = [], nukes = 0 }) {
     closeAll();
     const loot = unlocked.map(u => typeof u === 'string' ? { kind: DATA.guns[u] ? 'gun' : 'hack', id: u } : u).filter(u => u && (DATA.hacks[u.id] || DATA.guns[u.id]));
     const st = DATA.stages[Math.min(at, DATA.stages.length - 1)], clock = t => `${t / 60 | 0}:${String(Math.round(t % 60)).padStart(2, '0')}`;
-    const el = over('results', `${cutout(win ? 'YOU WIN' : 'BANNED')}
-      <div class="run8" aria-label="reached stage ${at + 1} of 8">${DATA.stages.map((_, i) => `<b class="${i < at || win ? 'full' : i === at ? 'now' : ''}">${i + 1}</b>`).join('')}</div>
-      <p style="text-align:center;font-size:18px">${win ? 'YOU CHEATED ALL THE WAY TO THE TOP' : `${st.boss} IS STILL STANDING`}</p>
-      <div class="tally torn">${nukes > 0 ? `<div class="nuked">${fit('nuke', 60, 40)}${nukes > 1 ? `${nukes} NUKES` : 'NUKE'} DROPPED</div>` : ''}<div class="line">KILLS<b data-n="kills">0</b></div><div class="line">COINS<b data-n="coins">0</b></div><div class="line">TIME<b>${clock(time)}</b></div>
+    const boss = round === 10, gap = rec - (s.level - ups), poor = !dots.upgrades() && !dots.guns();
+    const el = over('results', `${cutout(!win ? 'BANNED' : boss ? 'BOSS DOWN' : 'ROUND CLEAR')}
+      <div class="run8" aria-label="${win ? 'cleared' : 'lost'} square ${round + 1} of 11">${range(11, i => `<b class="${i === round ? win ? 'now done' : 'now' : SAVE.isClear(at, i) ? 'full' : ''}">${i === 10 ? pic('skull', 14) : i + 1}</b>`)}</div>
+      <p style="text-align:center;font-size:18px">${win ? boss ? at === DATA.stages.length - 1 ? 'YOU CHEATED ALL THE WAY TO THE TOP' : `${st.boss} IS DONE. NEXT: ${DATA.stages[at + 1].boss}` : `${st.rounds[round]} IS YOURS` : gap > 0 ? `MOBS WERE LVL ${rec}. YOU WERE LVL ${s.level - ups}` : boss ? `${st.boss} IS STILL STANDING` : `${st.rounds[round]} BEAT YOU`}</p>
+      <div class="tally torn">${nukes > 0 ? `<div class="nuked">${fit('nuke', 60, 40)}${nukes > 1 ? `${nukes} NUKES` : 'NUKE'} DROPPED</div>` : ''}<div class="line">KILLS<b data-n="kills">0</b></div><div class="line">TIME<b>${clock(time)}</b></div><div class="line">${win ? "ROUND PAY" : "FOR TRYING"}<b>+${num(win ? bonus : tried)}</b></div><div class="line">CASH LEFT ${cashTag(cash)}<b>+${num(banked)}</b></div><div class="line sum">COINS${pic("ui_coin", 24)}<b data-n="coins">0</b></div>
         <div><div class="row" style="justify-content:space-between;font-size:20px"><span data-lv></span><span>+${num(xp)} XP</span></div><div class="xpbar"><b></b></div></div>
         ${loot.length ? `<div class="loot">${loot.map(u => `<div class="cell">${u.kind === 'gun' ? gunSmall(u.id) : hackFrame(u.id)}${item(u.kind, u.id).name}</div>`).join('')}</div>` : ''}</div>
-      ${next()}<button class="btn big" data-x="again">RUN AGAIN</button><button class="btn alt" data-x="home">HOME${dots.guns() || dots.upgrades() ? '<i class="dot" aria-label="you can afford something"></i>' : ''}</button>`, win ? 'you win' : 'run over');
+      ${win || gap <= 0 ? next() : '<p class="next">UPGRADE, OR REPLAY OLD SQUARES FOR LEVELS</p>'}
+      ${win ? '<button class="btn big" data-x="map">BACK TO THE MAP</button>' : `<button class="btn big" data-x="${gap > 0 && !poor ? 'upgrades' : 'again'}">${gap > 0 && !poor ? 'UPGRADE' : 'TRY AGAIN'}</button>`}
+      <div class="row">${win || gap <= 0 || poor ? `<button class="btn alt" data-x="upgrades">UPGRADE${dots.upgrades() ? '<i class="dot" aria-label="you can afford something"></i>' : ''}</button>` : '<button class="btn alt" data-x="again">TRY AGAIN</button>'}${win ? '' : '<button class="btn alt" data-x="map">MAP</button>'}</div>`, win ? 'you win' : 'run over');
     const q = x => el.querySelector(x), bar = q('.xpbar > b');
     let level = s.level - ups;
     const label = () => { q('[data-lv]').textContent = `LEVEL ${level}`; };
@@ -2631,15 +2745,18 @@ const UI = (() => {
     el.onclick = e => {
       const b = e.target.closest('[data-x]'); if (!b) return;
       feel('medium', 'tap');
-      if (b.dataset.x === 'home') return show('home');
-      closeAll(); start();
+      if (b.dataset.x !== 'again') {
+        if (win && first) { if (boss && at < DATA.stages.length - 1) s.stage = at + 1; sel.round = boss && at === DATA.stages.length - 1 ? 10 : frontier(); SAVE.persist(); }
+        from = 'map'; return show(b.dataset.x);
+      }
+      sel.round = round; closeAll(); start();
     };
   }
 
   /* ---------- starting a run ---------- */
   function start() {
     if (s.tips !== 3) return tips();
-    hide(); tear(); game('start', { stage: s.stage });
+    hide(); tear(); game('start', { stage: s.stage, round: sel.round });
   }
   function tips() {
     const phone = d => `<svg width="104" height="60" viewBox="0 0 104 60" aria-hidden="true" fill="none" stroke="#0b0909" stroke-width="4"><path fill="#f3efe6" d="M4 3L101 2L102 57L3 58Z"/>${d}</svg>`;
@@ -2655,14 +2772,17 @@ const UI = (() => {
     slot: id => { feel('light', 'tap'); if (id) sel.hack = id; screen === 'hacks' ? draw() : show('hacks'); },
     stage(id, b) {
       if (+id > s.beaten) return nope(b);
-      s.stage = +id; SAVE.persist(); feel('light', 'tap'); draw();
+      s.stage = +id; SAVE.persist(); feel('light', 'tap'); sel.round = frontier(); show('map');
     },
     chest(_, b) {
       const r = SAVE.openHomeChest();
       if (!r) { again(cur.querySelector('[data-keys]'), 'nope'); return nope(b.querySelector('.tag')); }
       chest(r);
     },
-    start: () => { feel('heavy', 'door'); start(); },
+    start: () => { feel('heavy', 'door'); sel.round = frontier(); show('map'); },
+    world(id, b) { if (+id < 0 || +id > s.beaten || !DATA.stages[id]) return nope(b); s.stage = +id; sel.round = frontier(); SAVE.persist(); feel('light', 'tap'); draw(); tear(); },
+    square(id) { if (sel.round === +id && SAVE.isOpen(s.stage, +id)) return DO.play(); sel.round = +id; feel('light', 'tap'); draw(); },
+    play(_, b) { if (!SAVE.isOpen(s.stage, sel.round)) return b && nope(b); feel('heavy', 'door'); start(); },
     pick(id, b) {
       sel[b.dataset.kind] = id;
       if ((b.dataset.kind === 'gun' ? s.guns.includes(id) : s.hacks[id]) && isNew(id)) { seen()[id] = 1; SAVE.persist(); }
